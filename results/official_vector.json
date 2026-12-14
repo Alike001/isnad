@@ -1,0 +1,11 @@
+{
+ "dev_official_scorer": {
+  "accuracy": 0.8160830096360183,
+  "accuracy_Ayah": 0.8681948424068768,
+  "accuracy_claimed_source": 0.6247086247086248,
+  "accuracy_isnad": 0.8666666666666667,
+  "accuracy_matn": 0.9047619047619048,
+  "missing_predictions": 0
+ },
+ "test_official_evaluator": "upload test_task_2_vector.tsv at https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator"
+}

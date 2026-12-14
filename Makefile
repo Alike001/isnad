@@ -4,7 +4,7 @@ DATA = https://raw.githubusercontent.com/Watheq9/IslamicEval2026/HEAD
 FILES = Corpora/quranic_verses.json Corpora/six_hadith_books.json dev_set/dev.jsonl dev_set/dev_task_2.tsv \
         train_set/train.jsonl test_set/test_task_2.tsv test_set/reference.jsonl Scoring_scripts/task2_scoring.py
 
-.PHONY: setup data hydradb graph eval eval-memory app test snapshot image clean
+.PHONY: setup data hydradb graph eval eval-memory eval-train official app test snapshot image clean
 
 setup:            ## python env
 	python3 -m venv .venv && $(PY) -m pip install -q -r requirements.txt
@@ -38,3 +38,9 @@ snapshot:         ## copy the loaded HydraDB store out of the docker volume for 
 
 image: snapshot   ## one container: HydraDB + app + prebuilt graph, serves on :7860
 	docker build -f deploy/Dockerfile -t isnad:latest .
+
+eval-train: data  ## all four arms on the 15,243-citation train split, with paired bootstrap intervals (~1 h on a laptop)
+	$(PY) -m isnad.train_eval
+
+official: data    ## organisers' task2 scorer on dev + test prediction files for every arm (HF_TOKEN submits them)
+	for a in isnad graph_off vector hybrid; do $(PY) -m isnad.official $$a both; done

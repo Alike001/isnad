@@ -1,0 +1,16 @@
+[Unit]
+Description=Keep getisnad.vercel.app pointed at the Isnad tunnel
+After=isnad-cf.service
+
+[Service]
+WorkingDirectory=/home/ali/Desktop/hydra/isnad
+Environment=PATH=/home/ali/.nvm/versions/node/v24.14.1/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/home/ali
+ExecStart=/home/ali/Desktop/hydra/isnad/scripts/keep_published.sh
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/ali/Desktop/hydra/isnad/data/build/publish.log
+StandardError=append:/home/ali/Desktop/hydra/isnad/data/build/publish.log
+
+[Install]
+WantedBy=default.target

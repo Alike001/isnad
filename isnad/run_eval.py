@@ -131,6 +131,7 @@ def main():
     from .baselines import RetrievalVerifier, VectorIndex
 
     vindex = VectorIndex(corpus)
+    vindex.warm_for(dev)
     vec = RetrievalVerifier(corpus, vindex, "vector")
     hyb = RetrievalVerifier(corpus, vindex, "hybrid")
     use_memory = os.environ.get("ISNAD_GRAPH") == "memory"

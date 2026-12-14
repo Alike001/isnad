@@ -1,7 +1,7 @@
 {
-  "accuracy": 0.9501140471617344,
+  "accuracy": 0.9512795483272356,
   "accuracy_Ayah": 0.9856733524355301,
-  "accuracy_claimed_source": 0.8974358974358975,
+  "accuracy_claimed_source": 0.9020979020979021,
   "accuracy_isnad": 0.9666666666666667,
   "accuracy_matn": 0.9506802721088435,
   "missing_predictions": 0

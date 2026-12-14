@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare tunnel for Isnad
+After=isnad-web.service
+
+[Service]
+Environment=PATH=/home/ali/.nvm/versions/node/v24.14.1/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/bin/sh -c ': > /home/ali/Desktop/hydra/isnad/data/build/tunnel.log'
+ExecStart=/home/ali/bin/cloudflared tunnel --no-autoupdate --url http://localhost:8765
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/ali/Desktop/hydra/isnad/data/build/tunnel.log
+StandardError=append:/home/ali/Desktop/hydra/isnad/data/build/tunnel.log
+
+[Install]
+WantedBy=default.target

@@ -815,7 +815,7 @@ T000330	1	matn	incorrect
 T000330	1	claimed_source	correct
 T000330	2	matn	incorrect
 T000330	2	isnad	incorrect
-T000330	2	claimed_source	incorrect
+T000330	2	claimed_source	correct
 T000330	3	Ayah	correct
 T000330	3	claimed_source	correct
 T000330	6	matn	correct
@@ -920,7 +920,7 @@ T000355	4	claimed_source	incorrect
 T000356	2	matn	incorrect
 T000357	1	matn	incorrect
 T000357	2	matn	incorrect
-T000357	2	claimed_source	incorrect
+T000357	2	claimed_source	correct
 T000357	5	Ayah	correct
 T000357	5	claimed_source	correct
 T000357	6	Ayah	incorrect
@@ -1038,7 +1038,7 @@ T000397	2	Ayah	correct
 T000397	2	claimed_source	correct
 T000397	3	Ayah	incorrect
 T000397	4	matn	incorrect
-T000397	4	claimed_source	correct
+T000397	4	claimed_source	incorrect
 T000398	1	matn	incorrect
 T000399	3	Ayah	incorrect
 T000399	4	matn	incorrect
@@ -1211,7 +1211,7 @@ T000465	3	Ayah	incorrect
 T000465	4	matn	incorrect
 T000468	1	matn	correct
 T000468	2	matn	correct
-T000468	2	claimed_source	incorrect
+T000468	2	claimed_source	correct
 T000468	3	Ayah	correct
 T000468	3	claimed_source	correct
 T000468	4	Ayah	correct
@@ -2692,7 +2692,7 @@ T001061	2	Ayah	incorrect
 T001061	3	Ayah	incorrect
 T001061	4	matn	incorrect
 T001062	1	matn	incorrect
-T001062	1	claimed_source	incorrect
+T001062	1	claimed_source	correct
 T001062	2	Ayah	correct
 T001062	2	claimed_source	correct
 T001062	3	Ayah	correct
@@ -3459,7 +3459,7 @@ T001253	5	claimed_source	correct
 T001253	6	matn	incorrect
 T001253	7	Ayah	correct
 T001253	7	claimed_source	correct
-T001256	2	matn	incorrect
+T001256	2	matn	correct
 T001256	3	Ayah	incorrect
 T001256	4	matn	incorrect
 T001258	1	Ayah	correct
@@ -3974,7 +3974,7 @@ T001394	3	isnad	correct
 T001394	3	claimed_source	incorrect
 T001394	4	matn	incorrect
 T001394	4	isnad	correct
-T001394	4	claimed_source	incorrect
+T001394	4	claimed_source	correct
 T001394	5	matn	correct
 T001394	5	claimed_source	correct
 T001395	1	Ayah	incorrect
@@ -4626,7 +4626,7 @@ T001520	7	Ayah	correct
 T001520	7	claimed_source	correct
 T001520	8	matn	incorrect
 T001520	8	isnad	correct
-T001520	8	claimed_source	correct
+T001520	8	claimed_source	incorrect
 T001521	1	Ayah	incorrect
 T001521	2	Ayah	incorrect
 T001521	3	Ayah	incorrect
@@ -5045,7 +5045,7 @@ T001629	1	matn	incorrect
 T001629	2	matn	incorrect
 T001629	3	matn	incorrect
 T001629	4	matn	incorrect
-T001629	5	matn	incorrect
+T001629	5	matn	correct
 T001629	6	Ayah	incorrect
 T001629	6	claimed_source	incorrect
 T001630	2	matn	incorrect
@@ -5452,7 +5452,7 @@ T001715	1	Ayah	incorrect
 T001715	1	claimed_source	incorrect
 T001716	2	Ayah	incorrect
 T001716	3	Ayah	incorrect
-T001716	3	claimed_source	incorrect
+T001716	3	claimed_source	correct
 T001716	4	Ayah	incorrect
 T001716	4	claimed_source	incorrect
 T001717	3	Ayah	incorrect
@@ -5904,7 +5904,7 @@ T001839	2	claimed_source	correct
 T001839	3	Ayah	correct
 T001839	3	claimed_source	correct
 T001839	4	Ayah	incorrect
-T001839	4	claimed_source	incorrect
+T001839	4	claimed_source	correct
 T001840	1	matn	incorrect
 T001841	1	Ayah	correct
 T001841	1	claimed_source	correct
@@ -6623,7 +6623,7 @@ T002027	4	Ayah	correct
 T002027	4	claimed_source	correct
 T002027	5	matn	incorrect
 T002027	5	isnad	correct
-T002027	5	claimed_source	correct
+T002027	5	claimed_source	incorrect
 T002027	8	Ayah	correct
 T002027	8	claimed_source	correct
 T002027	9	matn	correct
@@ -6991,7 +6991,7 @@ T002099	5	claimed_source	correct
 T002099	6	Ayah	correct
 T002099	6	claimed_source	correct
 T002099	7	matn	incorrect
-T002099	7	claimed_source	incorrect
+T002099	7	claimed_source	correct
 T002100	2	matn	incorrect
 T002102	1	matn	correct
 T002102	2	Ayah	correct
@@ -7379,7 +7379,7 @@ T002196	7	matn	incorrect
 T002196	8	Ayah	correct
 T002196	8	claimed_source	correct
 T002196	9	matn	incorrect
-T002196	9	claimed_source	incorrect
+T002196	9	claimed_source	correct
 T002197	1	Ayah	correct
 T002197	1	claimed_source	correct
 T002197	2	Ayah	correct
@@ -8134,7 +8134,7 @@ T002406	7	isnad	incorrect
 T002406	7	claimed_source	incorrect
 T002406	8	matn	incorrect
 T002406	8	isnad	correct
-T002406	8	claimed_source	incorrect
+T002406	8	claimed_source	correct
 T002406	9	matn	correct
 T002406	9	isnad	correct
 T002406	9	claimed_source	incorrect
@@ -8503,7 +8503,7 @@ T002494	1	Ayah	correct
 T002494	1	claimed_source	correct
 T002494	2	matn	incorrect
 T002494	2	isnad	incorrect
-T002494	2	claimed_source	incorrect
+T002494	2	claimed_source	correct
 T002494	4	matn	correct
 T002494	4	isnad	incorrect
 T002494	4	claimed_source	correct
@@ -8968,7 +8968,7 @@ T002606	3	matn	correct
 T002606	3	isnad	incorrect
 T002606	3	claimed_source	incorrect
 T002606	4	matn	incorrect
-T002606	4	isnad	incorrect
+T002606	4	isnad	correct
 T002606	4	claimed_source	incorrect
 T002606	5	matn	incorrect
 T002606	5	isnad	correct
@@ -9646,7 +9646,7 @@ T002805	3	Ayah	correct
 T002805	3	claimed_source	correct
 T002805	4	matn	correct
 T002806	3	matn	incorrect
-T002806	3	claimed_source	incorrect
+T002806	3	claimed_source	correct
 T002807	1	Ayah	correct
 T002807	1	claimed_source	correct
 T002807	2	Ayah	correct

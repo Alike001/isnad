@@ -38,16 +38,37 @@ class VectorIndex:
         return X
 
     def q(self, text):
-        x = np.array(list(self.model.embed([text])), dtype=np.float32)[0]
-        return x / (np.linalg.norm(x) + 1e-9)
+        cache = self.__dict__.setdefault("_qc", {})
+        if text not in cache:
+            x = np.array(list(self.model.embed([text])), dtype=np.float32)[0]
+            cache[text] = x / (np.linalg.norm(x) + 1e-9)
+        return cache[text]
+
+    def warm(self, texts, batch=64):
+        """Embed many queries in batches (several times faster than one by one); later q() calls hit the cache."""
+        cache = self.__dict__.setdefault("_qc", {})
+        todo = sorted({t for t in texts if t not in cache})
+        for i in range(0, len(todo), 2048):
+            part = todo[i : i + 2048]
+            X = np.array(list(self.model.embed(part, batch_size=batch)), dtype=np.float32)
+            X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9
+            cache.update(zip(part, X))
+
+    def warm_for(self, cites):
+        """The exact query strings RetrievalVerifier will send for these citations."""
+        qs = []
+        for c in cites:
+            segs = {k: s["text"] for k, s in c["segs"].items()}
+            qs.append(norm(segs.get("Ayah", "").translate(_AR_DIGITS)) if c["kind"] == "Ayah" else norm(segs.get("matn", "")))
+        self.warm(qs)
 
     def top_hadith(self, text, k):
         s = self.H @ self.q(text)
-        return list(np.argsort(-s)[:k])
+        return [int(i) for i in np.argsort(-s, kind="stable")[:k]]
 
     def top_verses(self, text, k):
         s = self.V @ self.q(text)
-        return list(np.argsort(-s)[:k])
+        return [int(i) for i in np.argsort(-s, kind="stable")[:k]]
 
 
 def _coverage(q: list[str], c: list[str]) -> float:

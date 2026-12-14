@@ -2,7 +2,7 @@
 # Publish the page on Vercel as "isnad"; /api is forwarded to the HydraDB-backed app behind the Cloudflare tunnel.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-api=${1:-$(grep -o "https://[a-z0-9-]*\.trycloudflare\.com" data/build/tunnel.log | head -1)}
+api=${1:-$(grep -o "https://[a-z0-9-]*\.trycloudflare\.com" data/build/tunnel.log | tail -1)}
 [ -n "$api" ] || { echo "no tunnel URL"; exit 1; }
 out=deploy/vercel; rm -rf "$out"; mkdir -p "$out/static"
 cp web/index.html "$out/index.html"; cp web/app.js web/app.css "$out/static/"

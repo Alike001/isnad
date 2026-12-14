@@ -21,7 +21,8 @@ def verifier(arm, corpus):
     if arm == "graph_off":
         return Verifier(corpus, MemoryGraph(corpus, 0.25), Settings(**{**SETTINGS.__dict__, "hops": 0}))
     from .baselines import RetrievalVerifier, VectorIndex
-    return RetrievalVerifier(corpus, VectorIndex(corpus), arm)
+    vi = VectorIndex(corpus); vi.warm_for(load_labelled("dev")); vi.warm_for(load_test())
+    return RetrievalVerifier(corpus, vi, arm)
 
 
 def write(v, cites, path):

@@ -1,0 +1,15 @@
+[Unit]
+Description=Isnad web app (HydraDB-backed)
+After=default.target
+
+[Service]
+WorkingDirectory=/home/ali/Desktop/hydra/isnad
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 90); do curl -fsS http://127.0.0.1:9090/readyz >/dev/null 2>&1 && exit 0; sleep 2; done; exit 0'
+ExecStart=/home/ali/Desktop/hydra/isnad/.venv/bin/uvicorn isnad.app:app --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/ali/Desktop/hydra/isnad/data/build/app.log
+StandardError=append:/home/ali/Desktop/hydra/isnad/data/build/app.log
+
+[Install]
+WantedBy=default.target
