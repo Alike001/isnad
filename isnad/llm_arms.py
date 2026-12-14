@@ -134,11 +134,17 @@ def ask_batch(arm, cites, evidences, key=None):
     prompt = "\n\n".join(f"=== C{i+1}\n" + _prompt(c, e) for i, (c, e) in enumerate(zip(cites, evidences)))
     h = hashlib.sha256((MODEL + BATCH_SYSTEM + prompt).encode()).hexdigest()[:16]
     path = CACHE / f"{arm}.jsonl"
+    ids = [[c["rid"], c["aid"]] for c in cites]
     if path.exists():
+        by_ids = None
         for line in open(path, encoding="utf-8"):
             r = json.loads(line)
             if r["hash"] == h:
                 return _split(r, len(cites))
+            if r.get("ids") == ids:
+                by_ids = r  # same citations; evidence wording drifted (e.g. tie order before the determinism fix)
+        if by_ids is not None:
+            return _split(by_ids, len(cites))
     key = key or os.environ.get("GROQ_API_KEY")
     if not key:
         raise RuntimeError("no cached reply and no GROQ_API_KEY")
@@ -165,7 +171,7 @@ def ask_batch(arm, cites, evidences, key=None):
             labels = json.loads(m.group(0)) if m else {}
         except json.JSONDecodeError:
             labels = {}
-        r = {"hash": h, "ids": [[c["rid"], c["aid"]] for c in cites], "labels": labels, "raw": text[:600],
+        r = {"hash": h, "ids": ids, "model": MODEL, "prompt": prompt, "labels": labels, "raw": text[:600],
              "in": j["usage"]["prompt_tokens"], "out": j["usage"]["completion_tokens"], "secs": round(time.time() - t, 2)}
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")

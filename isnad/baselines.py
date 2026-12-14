@@ -75,7 +75,7 @@ class RetrievalVerifier:
                 rrf[int(i)] += 1 / (60 + r)
             for r, i in enumerate(lex):
                 rrf[int(i)] += 1 / (60 + r)
-            return [i for i, _ in rrf.most_common(self.k)]
+            return [i for i, _ in sorted(rrf.items(), key=lambda kv: (-round(kv[1], 12), kv[0]))[:self.k]]
         return [int(i) for i in vec]
 
     def check(self, kind, segs):

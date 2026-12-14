@@ -1,14 +1,11 @@
 {
- "dev_official_scorer": "Traceback (most recent call last):\n  File \"/home/ali/Desktop/hydra/isnad/data/raw/Scoring_scripts/task2_scoring.py\", line 7, in <module>\n    import pandas as pd\nModuleNotFoundError: No module named 'pandas'",
- "test_official_evaluator": {
-  "markdown": "⚠️ Please sign in with Hugging Face first (button above).",
-  "table": {
-   "headers": [
-    "Metric",
-    "Value"
-   ],
-   "data": [],
-   "metadata": null
-  }
- }
+ "dev_official_scorer": {
+  "accuracy": 0.9501140471617344,
+  "accuracy_Ayah": 0.9856733524355301,
+  "accuracy_claimed_source": 0.8974358974358975,
+  "accuracy_isnad": 0.9666666666666667,
+  "accuracy_matn": 0.9506802721088435,
+  "missing_predictions": 0
+ },
+ "test_official_evaluator": "upload test_task_2_graph_off.tsv at https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator"
 }

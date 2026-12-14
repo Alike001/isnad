@@ -133,7 +133,7 @@ class TextIndex:
             cand = set(s) if cand is None else cand & s
             if not cand:
                 return []
-        return [i for i in cand if quote_norm in self.hadith[i]["matn"] or quote_norm in self.hadith[i]["full"]]
+        return [i for i in sorted(cand) if quote_norm in self.hadith[i]["matn"] or quote_norm in self.hadith[i]["full"]]
 
     def near_verbatim(self, quote_norm: str, k: int = 5) -> tuple[list[int], float]:
         """Closest records whose words contain the quote's words in order; returns (ids, best ratio)."""
@@ -155,7 +155,7 @@ class TextIndex:
 
     def closest_hadith(self, quote_norm: str, k: int = 3) -> list[int]:
         """Nearest records by rare-word overlap, for quotes that are not verbatim."""
-        words = set(quote_norm.split())
+        words = sorted(set(quote_norm.split()))  # fixed order: same sums, same ties, on every run
         n = len(self.hadith)
         score = collections.Counter()
         for w in words:
@@ -165,7 +165,7 @@ class TextIndex:
             idf = __import__("math").log(n / len(ids))
             for i in ids:
                 score[i] += idf
-        return [i for i, _ in score.most_common(k)]
+        return [i for i, _ in sorted(score.items(), key=lambda kv: (-round(kv[1], 9), kv[0]))[:k]]
 
     def closest_verses(self, quote_norm: str) -> list[tuple[int, int, int]]:
         """Best verse by word overlap, as (surah, ayah, ayah)."""
@@ -175,12 +175,12 @@ class TextIndex:
                 for w in set(_q(v["norm"]).split()):
                     self._vinv[w].add(key)
         score = collections.Counter()
-        for w in set(_q(quote_norm).split()):
+        for w in sorted(set(_q(quote_norm).split())):
             ids = self._vinv.get(w, ())
             if 0 < len(ids) < 800:
                 for key in ids:
                     score[key] += 1.0 / len(ids) ** 0.5
-        return [(s, a, a) for (s, a), _ in score.most_common(3)]
+        return [(s, a, a) for (s, a), _ in sorted(score.items(), key=lambda kv: (-round(kv[1], 9), kv[0]))[:3]]
 
     def find_verses(self, quote_norm: str) -> list[tuple[int, int, int]]:
         """(surah, first_ayah, last_ayah) for every place the quote occurs."""
