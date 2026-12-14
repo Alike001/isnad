@@ -44,7 +44,7 @@ Isnad stores the six books as a graph:
 
 | | |
 |---|---|
-| Entities | 66,302 (34,994 hadith, 17,000+ narrators, 6,236 verses, 114 surahs, 6 books) |
+| Entities | 66,302 (34,994 hadith, 24,952 narrator names, 6,236 verses, 114 surahs, 6 books) |
 | Relations | 338,732 (176,713 NARRATED, 62,077 PARALLEL_OF, 58,712 HEARD_FROM, 34,994 IN_BOOK, 6,236 IN_SURAH) |
 | Store | HydraDB 0.5.0, written through SelfGraph 0.3.0 (`isnad/graph_build.py`) |
 | Query | Cypher over Bolt: a 2-hop walk along `PARALLEL_OF`, then `IN_BOOK` and `NARRATED` (`isnad/hydra.py`) |
