@@ -10,6 +10,18 @@
 
 Isnad (إسناد) is the chain of narrators that carries a hadith back to the Prophet ﷺ. Checking a hadith has always meant walking that chain. Isnad walks it as a graph, stored in [HydraDB](https://github.com/hydra-db/hydradb) and written through [SelfGraph](https://github.com/hydra-db/selfgraph).
 
+## How this meets the brief
+
+| The brief asks for | Where it is |
+|---|---|
+| HydraDB as the graph DB, SelfGraph turning text into the graph | 66,302 entities and 338,732 relations written through SelfGraph into HydraDB 0.5.0. The live app queries HydraDB on every check |
+| A tool a professional would trust; every answer shows its path and sources | [getisnad.vercel.app](https://getisnad.vercel.app): each verdict shows narrator → hadith → every book that carries it, plus the full record and a quran.com link |
+| A public benchmark with real documents, gold answers and an official test split | IslamicEval 2026 Subtask 2 (ACL shared task, CC BY 4.0), scored with the organisers' own scorer. Test predictions for their blind evaluator are in `results/` |
+| Beat vector RAG on the same text with the same LLM | [Results](#results): same rules and same LLM, with only the evidence changing |
+| Accuracy, cost and latency per question | [Results](#results) |
+| `make eval` reruns every number | Deterministic, and LLM replies are cached, so no API key is needed |
+| Who needs it, and would they pay | [Who pays](#who-pays) |
+
 ---
 
 ## What it does, in one example
@@ -68,13 +80,14 @@ RESULTS_TABLE
 - **Graph off**: exact matches only, with no walk along the graph.
 - **Isnad**: the HydraDB graph walk.
 
-Thresholds were tuned on the train split only. Dev was scored once with frozen settings. The test labels are withheld by the organisers: `results/test_task_2_predictions.tsv` is the file for their [official evaluator](https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator).
+Thresholds were tuned on the train split only. Dev was scored once with frozen settings. The test labels are withheld by the organisers. `results/test_task_2_{isnad,graph_off,vector,hybrid}.tsv` are the files for their [official evaluator](https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator) (`make official` submits them when `HF_TOKEN` is set).
 
-**Same LLM, both ways.** A fixed sample of dev citations is labelled by `gpt-oss-20b` (Groq) twice. One run gets vector-RAG passages as evidence, the other gets Isnad's graph evidence. Replies are cached in `data/llm_cache/`, so `make eval` replays them with no API key.
+**Same LLM, both ways.** A fixed, stratified sample of 196 dev citations (half Quran, half hadith) is labelled twice by `openai/gpt-oss-120b` (Groq, temperature 0). One run gets the vector-RAG top-5 passages as evidence, the other gets Isnad's graph evidence. Everything else is identical: the prompt, the model, and 4 citations per request (the free tier limits requests per day). The two arms are scored on the same citations. Each reply is cached in `data/llm_cache/` together with its full prompt, so `make eval` replays them with no API key and anyone can read exactly what the model saw.
 
 **Honest notes**
 
 - The shared-task winner scored 94.52% on the test split with TF-IDF + SVM + rules. We report it as the state of the art. It is a different, test-split number, not our baseline.
+- **Dev is small for narrators.** It has 30 narrator checks, so one item moves that column by 3.3 points. On dev, the graph-off control edges out Isnad on macro (95.1% vs 93.9%) because of 3 narrator items. On the 31× larger train split, Isnad leads every arm, and every interval excludes zero (table above). We report both rather than retuning on dev.
 - Narrator checks are the weakest part: the corpus has 1,867 hadith with no parseable chain, and names vary (عبد الله alone is ambiguous). Isnad refuses to match a bare common name rather than guess.
 - Isnad checks whether a quote is *in* the books. It does not grade a hadith's authenticity (sahih/da'if). That is a scholar's job.
 
@@ -96,12 +109,15 @@ make data         # official IslamicEval 2026 data (CC BY 4.0) + parsed corpus
 make hydradb      # local HydraDB 0.5.0 node in docker
 make graph        # write the graph into HydraDB through SelfGraph (~15 min)
 make eval         # every number above → results/RESULTS.md, results/results.json
+make eval-train   # the 15,243-citation train-split check, with bootstrap intervals (~1 h)
+make official     # organisers' scorer on dev; test files for their evaluator
 make app          # http://localhost:8000
+make image        # one container: HydraDB + app + the prebuilt graph
 ```
 
 `make eval-memory` reruns everything against the in-memory reference graph without docker. `make eval` also counts the citations where HydraDB and the in-memory graph disagree; the expected count is 0.
 
-The web app is one HTML page with no framework, no build step and no login. It works on any phone. You can link to an example with `?ex=forward`, or to a text with `?q=…`.
+The live demo is served by Vercel, with `/api` forwarded through a Cloudflare tunnel to the HydraDB-backed app (`deploy/systemd/`, `scripts/keep_published.sh`). The web app is one HTML page with no framework, no build step and no login. It works on any phone. You can link to an example with `?ex=forward`, or to a text with `?q=…`.
 
 ## Engineering notes
 
@@ -109,10 +125,10 @@ The web app is one HTML page with no framework, no build step and no login. It w
 - **Same answer every run.** Candidate ties are broken by record id and scores are summed in a fixed order. The dev predictions hash identically under three different Python hash seeds.
 - **HydraDB = reference.** The verifier gives identical verdicts from HydraDB and from an in-memory copy of the graph, on all 1,358 dev citations (`python -m isnad.parity`).
 
-- **SelfGraph contribution ([selfgraph#1544](https://github.com/hydra-db/selfgraph/issues/1544)):** writing 339k relations with `insert.facts` slowed to 25 edges/s, because on every write the HydraDB store scans all existing edges of each source node to clear null columns, and on hub nodes (a book with 7,000 hadith) that scan exceeds HydraDB's 30 s query limit. Writing fresh relations without null fields, with eight batches in flight to share WAL flushes, runs at 435 edges/s (`isnad/graph_build.py`). The relation ids and the stored document match SelfGraph's own encoding, so `g.relations.list(...)` reads them back normally.
+- **SelfGraph contribution.** We reported [selfgraph#1544](https://github.com/hydra-db/selfgraph/issues/1544). A maintainer reproduced it in both SDKs and folded it into the scope of [#1476](https://github.com/hydra-db/selfgraph/issues/1476), which [PR #1555](https://github.com/hydra-db/selfgraph/pull/1555) fixes. What we found: writing 339k relations with `insert.facts` slowed to 25 edges/s, because on every write the HydraDB store scans all existing edges of each source node to clear null columns, and on hub nodes (a book with 7,000 hadith) that scan exceeds HydraDB's 30 s query limit. Writing fresh relations without null fields, with eight batches in flight to share WAL flushes, runs at 435 edges/s (`isnad/graph_build.py`). The relation ids and the stored document match SelfGraph's own encoding, so `g.relations.list(...)` reads them back normally.
 - Arabic normalisation (`isnad/norm.py`) removes diacritics and unifies the letter forms alif, ya, ta marbuta and hamza.
 - Citation extraction (`isnad/extract.py`) is rule-based: quotation marks ﴿﴾ «» "", claimed sources from رواه/أخرجه/متفق عليه or a bracket, the narrator from a preceding عن.
 
 ## Credits
 
-The data is from IslamicEval 2026 (Watheq Mansour et al.), released under CC BY 4.0: the Quran text and the six hadith books as distributed with the shared task. The graph database is HydraDB (ELv2) and the graph layer is SelfGraph (Apache-2.0).
+The data is from the IslamicEval 2026 shared task ([github.com/Watheq9/IslamicEval2026](https://github.com/Watheq9/IslamicEval2026)), released under CC BY 4.0: the Quran text and the six hadith books as distributed with the shared task. The graph database is HydraDB (ELv2) and the graph layer is SelfGraph (Apache-2.0).
