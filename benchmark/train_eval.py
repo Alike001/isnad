@@ -3,11 +3,11 @@ so read these as a larger-sample check of the dev ranking, not as held-out numbe
 import json
 
 from .baselines import RetrievalVerifier, VectorIndex
-from .corpus import load
-from .data import load_labelled
+from isnad.corpus import load
+from isnad.data import load_labelled
 from .evaluate import score
 from .run_eval import OUT, SETTINGS, bootstrap_diff, per_cite
-from .verify import MemoryGraph, Settings, Verifier
+from isnad.verify import MemoryGraph, Settings, Verifier
 
 c = load(); tr = load_labelled("train"); vi = VectorIndex(c); g = MemoryGraph(c, 0.25)
 vi.warm_for(tr); print("queries embedded", flush=True)

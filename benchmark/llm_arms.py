@@ -1,6 +1,6 @@
 """Same-LLM comparison: the model labels each segment, given either vector-RAG passages or Isnad's graph evidence.
 
-Replies are cached in data/llm_cache/<arm>.jsonl so `make eval` replays them without a key.
+Replies are cached in benchmark/llm_cache/<arm>.jsonl so `make eval` replays them without a key.
 """
 from __future__ import annotations
 
@@ -14,12 +14,12 @@ from pathlib import Path
 
 import httpx
 
-from .corpus import ROOT
-from .norm import norm
+from isnad.corpus import ROOT
+from isnad.norm import norm
 
 MODEL = os.environ.get("ISNAD_LLM", "openai/gpt-oss-120b")
 BATCH = 4  # citations per request: the free tier caps requests per day, not citations
-CACHE = ROOT / "data" / "llm_cache"
+CACHE = ROOT / "benchmark" / "llm_cache"
 PRICE = {"openai/gpt-oss-20b": (0.075, 0.30), "openai/gpt-oss-120b": (0.15, 0.60)}  # USD per 1M tokens (in, out), Groq list price
 
 SYSTEM = (

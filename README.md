@@ -16,10 +16,10 @@ Isnad (إسناد) is the chain of narrators that carries a hadith back to the P
 |---|---|
 | HydraDB as the graph DB, SelfGraph turning text into the graph | 66,302 entities and 338,732 relations written through SelfGraph into HydraDB 0.5.0. The live app queries HydraDB on every check |
 | A tool a professional would trust; every answer shows its path and sources | [getisnad.vercel.app](https://getisnad.vercel.app): each verdict shows narrator → hadith → every book that carries it, plus the full record and a quran.com link |
-| A public benchmark with real documents, gold answers and an official test split | IslamicEval 2026 Subtask 2 (ACL shared task, CC BY 4.0), scored with the organisers' own scorer. Test predictions for their blind evaluator are in `results/` |
+| A public benchmark with real documents, gold answers and an official test split | IslamicEval 2026 Subtask 2 (ACL shared task, CC BY 4.0), scored with the organisers' own scorer. Test predictions for their blind evaluator are in `benchmark/results/` |
 | Beat vector RAG on the same text with the same LLM | [Results](#results): same rules and same LLM, with only the evidence changing |
 | Accuracy, cost and latency per question | [Results](#results) |
-| `make eval` reruns every number | Deterministic, and LLM replies are cached, so no API key is needed |
+| `make eval` reruns every number; a benchmark harness folder | [`benchmark/`](benchmark/): the harness, cached LLM replies, results, and [what was tuned on which split](benchmark/README.md#what-was-tuned-on-which-split-no-overtuning). Deterministic, and no API key is needed |
 | Who needs it, and would they pay | [Who pays](#who-pays) |
 
 ---
@@ -101,7 +101,7 @@ Graph evidence minus vector-RAG evidence, macro points, 95% paired bootstrap int
 
 Rule arms run on a laptop CPU with no model calls, so their cost is $0. Isnad's p95 is a HydraDB round trip for the widest graph walks.
 
-Test predictions: `results/test_task_2_predictions.tsv` (6615 citations), for the organisers' evaluator (test gold is withheld).
+Test predictions: `benchmark/results/test_task_2_predictions.tsv` (6615 citations), for the organisers' evaluator (test gold is withheld).
 
 ### Larger sample: the train split (15,243 labelled citations, 938 narrator checks)
 
@@ -127,9 +127,9 @@ Isnad minus each arm, macro points, 95% paired bootstrap interval (none includes
 - **Graph off**: exact matches only, with no walk along the graph.
 - **Isnad**: the HydraDB graph walk.
 
-Thresholds were tuned on the train split only. Dev was scored once with frozen settings. The test labels are withheld by the organisers. `results/test_task_2_{isnad,graph_off,vector,hybrid}.tsv` are the files for their [official evaluator](https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator) (`make official` submits them when `HF_TOKEN` is set).
+Thresholds were tuned on the train split only. Dev was scored once with frozen settings. The test labels are withheld by the organisers. `benchmark/results/test_task_2_{isnad,graph_off,vector,hybrid}.tsv` are the files for their [official evaluator](https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator) (`make official` submits them when `HF_TOKEN` is set).
 
-**Same LLM, both ways.** A fixed, stratified sample of 196 dev citations (half Quran, half hadith) is labelled twice by `openai/gpt-oss-120b` (Groq, temperature 0). One run gets the vector-RAG top-5 passages as evidence, the other gets Isnad's graph evidence. Everything else is identical: the prompt, the model, and 4 citations per request (the free tier limits requests per day). The two arms are scored on the same citations. Each reply is cached in `data/llm_cache/` together with its full prompt, so `make eval` replays them with no API key and anyone can read exactly what the model saw.
+**Same LLM, both ways.** A fixed, stratified sample of 196 dev citations (half Quran, half hadith) is labelled twice by `openai/gpt-oss-120b` (Groq, temperature 0). One run gets the vector-RAG top-5 passages as evidence, the other gets Isnad's graph evidence. Everything else is identical: the prompt, the model, and 4 citations per request (the free tier limits requests per day). The two arms are scored on the same citations. Each reply is cached in `benchmark/llm_cache/` together with its full prompt, so `make eval` replays them with no API key and anyone can read exactly what the model saw.
 
 **Honest notes**
 
@@ -155,7 +155,7 @@ make setup        # python venv + deps
 make data         # official IslamicEval 2026 data (CC BY 4.0) + parsed corpus
 make hydradb      # local HydraDB 0.5.0 node in docker
 make graph        # write the graph into HydraDB through SelfGraph (~15 min)
-make eval         # every number above → results/RESULTS.md, results/results.json
+make eval         # every number above → benchmark/results/RESULTS.md, benchmark/results/results.json
 make eval-train   # the 15,243-citation train-split check, with bootstrap intervals (~1 h)
 make official     # organisers' scorer on dev; test files for their evaluator
 make app          # http://localhost:8000
@@ -168,9 +168,9 @@ The live demo is served by Vercel, with `/api` forwarded through a Cloudflare tu
 
 ## Engineering notes
 
-- **Scored by the organisers' code.** `isnad/official.py` runs the shared task's own `task2_scoring.py` on the dev split, and our scorer agrees with it to the last digit. Test-split predictions (`results/test_task_2_*.tsv`) are for the organisers' evaluator, because the test gold is withheld.
+- **Scored by the organisers' code.** `benchmark/official.py` runs the shared task's own `task2_scoring.py` on the dev split, and our scorer agrees with it to the last digit. Test-split predictions (`benchmark/results/test_task_2_*.tsv`) are for the organisers' evaluator, because the test gold is withheld.
 - **Same answer every run.** Candidate ties are broken by record id and scores are summed in a fixed order. The dev predictions hash identically under three different Python hash seeds.
-- **HydraDB = reference.** The verifier gives identical verdicts from HydraDB and from an in-memory copy of the graph, on all 1,358 dev citations (`python -m isnad.parity`).
+- **HydraDB = reference.** The verifier gives identical verdicts from HydraDB and from an in-memory copy of the graph, on all 1,358 dev citations (`python -m benchmark.parity`).
 
 - **SelfGraph contribution.** We reported [selfgraph#1544](https://github.com/hydra-db/selfgraph/issues/1544). A maintainer reproduced it in both SDKs and folded it into the scope of [#1476](https://github.com/hydra-db/selfgraph/issues/1476), which [PR #1555](https://github.com/hydra-db/selfgraph/pull/1555) fixes. What we found: writing 339k relations with `insert.facts` slowed to 25 edges/s, because on every write the HydraDB store scans all existing edges of each source node to clear null columns, and on hub nodes (a book with 7,000 hadith) that scan exceeds HydraDB's 30 s query limit. Writing fresh relations without null fields, with eight batches in flight to share WAL flushes, runs at 435 edges/s (`isnad/graph_build.py`). The relation ids and the stored document match SelfGraph's own encoding, so `g.relations.list(...)` reads them back normally.
 - Arabic normalisation (`isnad/norm.py`) removes diacritics and unifies the letter forms alif, ya, ta marbuta and hamza.

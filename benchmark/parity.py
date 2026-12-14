@@ -1,11 +1,11 @@
 """HydraDB graph vs in-memory reference graph: the verifier must give identical verdicts on every dev citation."""
 import time
 
-from .corpus import load
-from .data import load_labelled
-from .hydra import HydraGraph
+from isnad.corpus import load
+from isnad.data import load_labelled
+from isnad.hydra import HydraGraph
 from .run_eval import SETTINGS
-from .verify import MemoryGraph, Verifier
+from isnad.verify import MemoryGraph, Verifier
 
 c = load(); dev = load_labelled("dev")
 m = Verifier(c, MemoryGraph(c, 0.25), SETTINGS); hg = HydraGraph(0.25); h = Verifier(c, hg, SETTINGS)

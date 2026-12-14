@@ -2,8 +2,8 @@
 
 1. Rule arms on the full official dev split (gold labels local): vector RAG, hybrid RAG, graph off, Isnad (HydraDB).
 2. Official test predictions (Subtask 2 TSV) for the organisers' blind evaluator.
-3. Same-LLM arms on a fixed stratified dev sample (replayed from data/llm_cache without a key).
-Writes results/results.json and results/RESULTS.md.
+3. Same-LLM arms on a fixed stratified dev sample (replayed from benchmark/llm_cache without a key).
+Writes benchmark/results/results.json and benchmark/results/RESULTS.md.
 """
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ import statistics
 import sys
 import time
 
-from .corpus import ROOT, load
-from .data import load_labelled, load_test
+from isnad.corpus import ROOT, load
+from isnad.data import load_labelled, load_test
 from .evaluate import TYPES, score
-from .verify import MemoryGraph, Settings, Verifier
+from isnad.verify import MemoryGraph, Settings, Verifier
 
-OUT = ROOT / "results"
+OUT = ROOT / "benchmark" / "results"
 SETTINGS = Settings(hops=2, near_k=3, fuzzy=0.9, fuzzy_min_words=6)
 
 
@@ -138,7 +138,7 @@ def main():
     if use_memory:
         graph = MemoryGraph(corpus, 0.25)
     else:
-        from .hydra import HydraGraph
+        from isnad.hydra import HydraGraph
         graph = HydraGraph(0.25)
     isnad = Verifier(corpus, graph, SETTINGS)
     off = Verifier(corpus, MemoryGraph(corpus, 0.25), Settings(**{**SETTINGS.__dict__, "hops": 0}))
@@ -159,7 +159,7 @@ def main():
                    != {k: x.label for k, x in isnad.check(c["kind"], {t: s["text"] for t, s in c["segs"].items()}).items()})
         results["hydradb_vs_memory_disagreements"] = diff
 
-    results["test_predictions"] = {"file": "results/test_task_2_predictions.tsv",
+    results["test_predictions"] = {"file": "benchmark/results/test_task_2_predictions.tsv",
                                    "citations": write_test_predictions(isnad, OUT / "test_task_2_predictions.tsv"),
                                    "score": "submit to the official evaluator: https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator"}
     try:

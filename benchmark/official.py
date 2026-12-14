@@ -1,22 +1,22 @@
 """Official scoring. Dev: the organisers' task2_scoring.py against dev gold, run locally.
 Test: predictions TSV uploaded to the organisers' evaluator (test gold is withheld).
-Usage: python -m isnad.official <arm> [dev|test|both]   arms: isnad, graph_off, vector, hybrid"""
+Usage: python -m benchmark.official <arm> [dev|test|both]   arms: isnad, graph_off, vector, hybrid"""
 import csv
 import json
 import subprocess
 import sys
 
-from .corpus import ROOT, load
-from .data import load_labelled, load_test
+from isnad.corpus import ROOT, load
+from isnad.data import load_labelled, load_test
 from .run_eval import OUT, SETTINGS
-from .verify import MemoryGraph, Settings, Verifier
+from isnad.verify import MemoryGraph, Settings, Verifier
 
 EVALUATOR = "RahafAwwad/IslamicEval2026-evaluator"
 
 
 def verifier(arm, corpus):
     if arm == "isnad":
-        from .hydra import HydraGraph
+        from isnad.hydra import HydraGraph
         return Verifier(corpus, HydraGraph(0.25), SETTINGS)
     if arm == "graph_off":
         return Verifier(corpus, MemoryGraph(corpus, 0.25), Settings(**{**SETTINGS.__dict__, "hops": 0}))

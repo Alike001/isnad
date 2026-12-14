@@ -11,9 +11,9 @@ import difflib
 
 import numpy as np
 
-from .corpus import BUILD, names_match, parse_chain
-from .norm import norm
-from .verify import _AR_DIGITS, Verdict, parse_books, parse_surah_claim, TextIndex, _q
+from isnad.corpus import BUILD, names_match, parse_chain
+from isnad.norm import norm
+from isnad.verify import _AR_DIGITS, Verdict, parse_books, parse_surah_claim, TextIndex, _q
 
 MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 

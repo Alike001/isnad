@@ -1,17 +1,17 @@
 """Fill the LLM reply cache for one arm (needs GROQ_API_KEY). `make eval` then replays it with no key."""
 import sys
 
-from .corpus import load
-from .data import load_labelled
+from isnad.corpus import load
+from isnad.data import load_labelled
 from . import llm_arms as L
 from .run_eval import SETTINGS
-from .verify import MemoryGraph, Verifier
+from isnad.verify import MemoryGraph, Verifier
 
 arm = sys.argv[1]
 c = load()
 smp = L.sample(load_labelled("dev"))
 if arm == "llm_isnad_graph":
-    from .hydra import HydraGraph
+    from isnad.hydra import HydraGraph
     v = Verifier(c, HydraGraph(0.25), SETTINGS)  # exactly the verifier make eval uses, so replays hit the cache
     ev = lambda x: L.graph_evidence(v, x)
 else:

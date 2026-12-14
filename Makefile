@@ -19,11 +19,11 @@ hydradb:          ## start a local HydraDB 0.5.0 node (docker)
 graph: data       ## write the hadith/Quran graph into HydraDB through SelfGraph
 	$(PY) -m isnad.graph_build
 
-eval: data        ## every README number, against HydraDB (LLM rows replay from data/llm_cache, no key needed)
-	$(PY) -m isnad.run_eval
+eval: data        ## every README number, against HydraDB (LLM rows replay from benchmark/llm_cache, no key needed)
+	$(PY) -m benchmark.run_eval
 
 eval-memory: data ## same, with the in-memory reference graph (no docker)
-	ISNAD_GRAPH=memory $(PY) -m isnad.run_eval
+	ISNAD_GRAPH=memory $(PY) -m benchmark.run_eval
 
 test:
 	$(PY) -m pytest -q tests
@@ -40,7 +40,7 @@ image: snapshot   ## one container: HydraDB + app + prebuilt graph, serves on :7
 	docker build -f deploy/Dockerfile -t isnad:latest .
 
 eval-train: data  ## all four arms on the 15,243-citation train split, with paired bootstrap intervals (~1 h on a laptop)
-	$(PY) -m isnad.train_eval
+	$(PY) -m benchmark.train_eval
 
 official: data    ## organisers' task2 scorer on dev + test prediction files for every arm (HF_TOKEN submits them)
-	for a in isnad graph_off vector hybrid; do $(PY) -m isnad.official $$a both; done
+	for a in isnad graph_off vector hybrid; do $(PY) -m benchmark.official $$a both; done
