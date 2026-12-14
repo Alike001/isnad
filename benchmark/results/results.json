@@ -14,10 +14,10 @@
     "claimed_source": 429,
     "isnad": 30
    },
-   "secs": 16.4,
+   "secs": 13.6,
    "arm": "Vector RAG (top-5, same rules)",
-   "ms_p50": 10.49,
-   "ms_p95": 24.53,
+   "ms_p50": 8.32,
+   "ms_p95": 21.48,
    "usd_per_1000": 0.0
   },
   {
@@ -32,10 +32,10 @@
     "claimed_source": 429,
     "isnad": 30
    },
-   "secs": 32.9,
+   "secs": 30.7,
    "arm": "Hybrid RAG (vector + keyword, top-5, same rules)",
-   "ms_p50": 18.55,
-   "ms_p95": 57.01,
+   "ms_p50": 13.59,
+   "ms_p95": 45.15,
    "usd_per_1000": 0.0
   },
   {
@@ -50,10 +50,10 @@
     "claimed_source": 429,
     "isnad": 30
    },
-   "secs": 8.8,
+   "secs": 27.0,
    "arm": "Graph relations off (exact match only, 0 hops)",
-   "ms_p50": 2.71,
-   "ms_p95": 22.88,
+   "ms_p50": 2.48,
+   "ms_p95": 22.37,
    "usd_per_1000": 0.0
   },
   {
@@ -68,10 +68,10 @@
     "claimed_source": 429,
     "isnad": 30
    },
-   "secs": 199.7,
+   "secs": 204.3,
    "arm": "Isnad: graph walk on HydraDB (2 hops)",
-   "ms_p50": 4.46,
-   "ms_p95": 731.9,
+   "ms_p50": 4.73,
+   "ms_p95": 698.72,
    "usd_per_1000": 0.0
   }
  ],
@@ -91,7 +91,7 @@
  },
  "hydradb_vs_memory_disagreements": 0,
  "test_predictions": {
-  "file": "results/test_task_2_predictions.tsv",
+  "file": "benchmark/results/test_task_2_predictions.tsv",
   "citations": 6615,
   "score": "submit to the official evaluator: https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator"
  },
@@ -112,7 +112,7 @@
    },
    "citations": 196,
    "usd_per_1000": 0.167,
-   "s_p50": 0.5225355624999247,
+   "s_p50": 0.523670026499658,
    "tokens_avg": 768
   },
   "llm_isnad_graph": {
@@ -131,7 +131,7 @@
    },
    "citations": 196,
    "usd_per_1000": 0.075,
-   "s_p50": 0.4639725114999692,
+   "s_p50": 0.4637630535002245,
    "tokens_avg": 335
   },
   "graph_minus_rag_ci": [

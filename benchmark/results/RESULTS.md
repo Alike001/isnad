@@ -2,10 +2,10 @@
 
 | System | Macro | Verse text | Hadith text | Narrator | Claimed source | p50 / p95 per citation | Cost per 1,000 |
 |---|---|---|---|---|---|---|---|
-| Vector RAG (top-5, same rules) | **81.7%** | 86.8% | 90.5% | 86.7% | 62.9% | 10.49 / 24.53 ms | $0 |
-| Hybrid RAG (vector + keyword, top-5, same rules) | **93.0%** | 98.1% | 95.1% | 96.7% | 82.3% | 18.55 / 57.01 ms | $0 |
-| Graph relations off (exact match only, 0 hops) | **95.1%** | 98.6% | 95.1% | 96.7% | 90.2% | 2.71 / 22.88 ms | $0 |
-| Isnad: graph walk on HydraDB (2 hops) | **93.9%** | 98.6% | 95.1% | 86.7% | 95.1% | 4.46 / 731.9 ms | $0 |
+| Vector RAG (top-5, same rules) | **81.7%** | 86.8% | 90.5% | 86.7% | 62.9% | 8.32 / 21.48 ms | $0 |
+| Hybrid RAG (vector + keyword, top-5, same rules) | **93.0%** | 98.1% | 95.1% | 96.7% | 82.3% | 13.59 / 45.15 ms | $0 |
+| Graph relations off (exact match only, 0 hops) | **95.1%** | 98.6% | 95.1% | 96.7% | 90.2% | 2.48 / 22.37 ms | $0 |
+| Isnad: graph walk on HydraDB (2 hops) | **93.9%** | 98.6% | 95.1% | 86.7% | 95.1% | 4.73 / 698.72 ms | $0 |
 
 Isnad minus each baseline, macro points, 95% paired bootstrap interval:
 
@@ -26,4 +26,4 @@ Graph evidence minus vector-RAG evidence, macro points, 95% paired bootstrap int
 
 Rule arms run on a laptop CPU with no model calls, so their cost is $0. Isnad's p95 is a HydraDB round trip for the widest graph walks.
 
-Test predictions: `results/test_task_2_predictions.tsv` (6615 citations), for the organisers' evaluator (test gold is withheld).
+Test predictions: `benchmark/results/test_task_2_predictions.tsv` (6615 citations), for the organisers' evaluator (test gold is withheld).
