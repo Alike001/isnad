@@ -6,6 +6,8 @@
 
 **Try it: [getisnad.vercel.app](https://getisnad.vercel.app)**. It works on any phone, needs no login, and nothing is stored. Open [a forwarded message](https://getisnad.vercel.app/?ex=forward) or [a chatbot answer](https://getisnad.vercel.app/?ex=chatbot) to see it work.
 
+**Industry:** trust and safety for Islamic AI and religious publishing. **The professional who uses it:** the content reviewer at an Islamic chatbot company, an imam's office, an Islamic publisher, or a hadith student checking a citation. Their documents are the Quran and the six canonical hadith books, and the question they ask all day is *"is this quote real, and is it attributed correctly?"*
+
 Isnad (إسناد) is the chain of narrators that carries a hadith back to the Prophet ﷺ. Checking a hadith has always meant walking that chain. Isnad walks it as a graph, stored in [HydraDB](https://github.com/hydra-db/hydradb) and written through [SelfGraph](https://github.com/hydra-db/selfgraph).
 
 ---
@@ -103,7 +105,11 @@ The web app is one HTML page with no framework, no build step and no login. It w
 
 ## Engineering notes
 
-- **SelfGraph contribution:** writing 339k relations with `insert.facts` slowed to 25 edges/s, because on every write the HydraDB store scans all existing edges of each source node to clear null columns, and on hub nodes (a book with 7,000 hadith) that scan exceeds HydraDB's 30 s query limit. Writing fresh relations without null fields, with eight batches in flight to share WAL flushes, runs at 435 edges/s (`isnad/graph_build.py`). The relation ids and the stored document match SelfGraph's own encoding, so `g.relations.list(...)` reads them back normally.
+- **Scored by the organisers' code.** `isnad/official.py` runs the shared task's own `task2_scoring.py` on the dev split, and our scorer agrees with it to the last digit. Test-split predictions (`results/test_task_2_*.tsv`) are for the organisers' evaluator, because the test gold is withheld.
+- **Same answer every run.** Candidate ties are broken by record id and scores are summed in a fixed order. The dev predictions hash identically under three different Python hash seeds.
+- **HydraDB = reference.** The verifier gives identical verdicts from HydraDB and from an in-memory copy of the graph, on all 1,358 dev citations (`python -m isnad.parity`).
+
+- **SelfGraph contribution ([selfgraph#1544](https://github.com/hydra-db/selfgraph/issues/1544)):** writing 339k relations with `insert.facts` slowed to 25 edges/s, because on every write the HydraDB store scans all existing edges of each source node to clear null columns, and on hub nodes (a book with 7,000 hadith) that scan exceeds HydraDB's 30 s query limit. Writing fresh relations without null fields, with eight batches in flight to share WAL flushes, runs at 435 edges/s (`isnad/graph_build.py`). The relation ids and the stored document match SelfGraph's own encoding, so `g.relations.list(...)` reads them back normally.
 - Arabic normalisation (`isnad/norm.py`) removes diacritics and unifies the letter forms alif, ya, ta marbuta and hamza.
 - Citation extraction (`isnad/extract.py`) is rule-based: quotation marks ﴿﴾ «» "", claimed sources from رواه/أخرجه/متفق عليه or a bracket, the narrator from a preceding عن.
 
