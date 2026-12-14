@@ -4,7 +4,7 @@ DATA = https://raw.githubusercontent.com/Watheq9/IslamicEval2026/HEAD
 FILES = Corpora/quranic_verses.json Corpora/six_hadith_books.json dev_set/dev.jsonl dev_set/dev_task_2.tsv \
         train_set/train.jsonl test_set/test_task_2.tsv test_set/reference.jsonl Scoring_scripts/task2_scoring.py
 
-.PHONY: setup data hydradb graph eval eval-memory app test clean
+.PHONY: setup data hydradb graph eval eval-memory app test snapshot image clean
 
 setup:            ## python env
 	python3 -m venv .venv && $(PY) -m pip install -q -r requirements.txt
@@ -30,3 +30,11 @@ test:
 
 app:              ## the web app on http://localhost:8000
 	$(PY) -m uvicorn isnad.app:app --host 0.0.0.0 --port 8000
+
+snapshot:         ## copy the loaded HydraDB store out of the docker volume for the image
+	rm -rf deploy/graph-data && mkdir -p deploy/graph-data
+	docker run --rm -v isnad-hydradb:/data:ro -v $(PWD)/deploy/graph-data:/out --entrypoint "" --user 0 \
+	  ghcr.io/hydra-db/hydradb:0.5.0 sh -c 'cp -a /data/. /out/ && chown -R $(shell id -u):$(shell id -g) /out'
+
+image: snapshot   ## one container: HydraDB + app + prebuilt graph, serves on :7860
+	docker build -f deploy/Dockerfile -t isnad:latest .

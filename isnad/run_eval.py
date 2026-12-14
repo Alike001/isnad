@@ -96,7 +96,9 @@ def llm_arms(corpus, isnad_verifier, rag_verifier, dev):
             for t, s in c["segs"].items():
                 if s["label"] not in ("correct", "incorrect"):
                     continue
-                pred = str(r["labels"].get(t, "correct")).lower()
+                lab = {str(k).lower(): str(v).lower() for k, v in r["labels"].items()}
+                # the model sometimes names verse text "matn"; a missing answer counts against the arm
+                pred = lab.get(t.lower()) or (lab.get("matn") if t == "Ayah" else None) or "missing"
                 tot[t] += 1; acc[t] += int(pred == s["label"])
         per = {t: acc[t] / tot[t] for t in TYPES if tot[t]}
         per["macro"] = sum(per.values()) / len(per)

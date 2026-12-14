@@ -28,10 +28,15 @@ class HydraGraph(Graph):
         self.names: dict[str, str] = {}
         self.queries = 0
 
-    def _run(self, q, sids):
-        self.queries += 1
+    def _run(self, q, sids, chunk: int = 48):
+        """One query per chunk of ids: a wide second-hop frontier in one query can pass HydraDB's 30 s limit."""
+        sids = sorted(sids)
+        out = []
         with self.d.session() as s:
-            return [dict(r) for r in s.run(q, ids=[_sk(NS, x) for x in sids])]
+            for i in range(0, len(sids), chunk):
+                self.queries += 1
+                out += [dict(r) for r in s.run(q, ids=[_sk(NS, x) for x in sids[i : i + chunk]])]
+        return out
 
     def reach(self, hids, hops):
         sids = {f"hadith:{h}" for h in hids}

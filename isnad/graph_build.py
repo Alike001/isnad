@@ -106,8 +106,14 @@ async def build(skip_entities: bool = False, start: int = 0, parallel: int = 8) 
         # each HydraDB write waits for a WAL flush and writes in flight share one, so keep several batches in flight
         step = BATCH_REL * parallel
         for i in range(start, len(rows), step):
-            await asyncio.gather(*(store.create_edges(NS, L_ENTITY, L_ENTITY, rows[j : j + BATCH_REL])
-                                   for j in range(i, min(i + step, len(rows)), BATCH_REL)))
+            chunk = [rows[j : j + BATCH_REL] for j in range(i, min(i + step, len(rows)), BATCH_REL)]
+            try:
+                await asyncio.gather(*(store.create_edges(NS, L_ENTITY, L_ENTITY, c) for c in chunk))
+            except Exception as e:  # a write hit the 30 s limit under contention: MERGE is idempotent, redo one at a time
+                print(f"retrying {i} serially after: {str(e)[:120]}", flush=True)
+                for c in chunk:
+                    for k in range(0, len(c), 250):
+                        await store.create_edges(NS, L_ENTITY, L_ENTITY, c[k : k + 250])
             done = min(i + step, len(rows))
             print(f"relations {done}/{len(rows)} ({(done - start) / max(time.time() - t1, 1e-6):.0f}/s)", flush=True)
         print(f"relations {len(rows)} in {time.time()-t1:.0f}s; total {time.time()-t0:.0f}s", flush=True)
