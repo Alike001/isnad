@@ -51,9 +51,12 @@ async function run() {
 function status(c) {
   const main = c.checks.find((x) => x.part === "Ayah" || x.part === "matn");
   const rest = c.checks.filter((x) => x !== main);
-  if (main && main.label !== "correct") return ["bad", c.kind === "Ayah" ? "Not in the Quran" : "Not in the books"];
+  if (main && main.label !== "correct") {
+    if (c.outside) return ["unk", "Not in the six books we check"];
+    return ["bad", c.kind === "Ayah" ? "Not the Quran's wording" : "Not found in the six books"];
+  }
   if (rest.some((x) => x.label === "incorrect")) return ["warn", "Real text, wrong source"];
-  return ["ok", "Verified"];
+  return ["ok", c.kind === "Ayah" ? "Found in the Quran" : "Found in the books"];
 }
 
 function render(data) {
@@ -63,13 +66,18 @@ function render(data) {
     out.innerHTML = `<p class="empty">No quoted verse or hadith found. Isnad looks for text in quotation marks («…», “…”, ﴿…﴾). Paste the full message, including the quotes.</p>`;
     return;
   }
-  const n = { ok: 0, warn: 0, bad: 0 };
+  const n = { ok: 0, warn: 0, bad: 0, unk: 0 };
   cs.forEach((c) => n[status(c)[0]]++);
   let html = "";
   if (currentNote) html += `<p class="meta">${esc(currentNote)}</p>`;
   html += `<div class="summary"><b>${cs.length} quote${cs.length > 1 ? "s" : ""}</b>
-    <span>${n.ok} verified</span><span>${n.warn} wrong source</span><span>${n.bad} not found</span></div>`;
+    <span class="ok">✓ ${n.ok} found</span><span class="warn">${n.warn} wrong source</span><span class="bad">${n.bad} not found</span>${n.unk ? `<span>${n.unk} outside our books</span>` : ""}</div>`;
   html += cs.map(card).join("");
+  html += replyPanel(cs);
+  html += `<details class="means"><summary>What a result means</summary>
+    <p><b>Found</b> means these words are in the Quran or in one of the six hadith books (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah). It does <b>not</b> grade a hadith as authentic or weak; that is a scholar's judgement.</p>
+    <p><b>Not found</b> means not in these six books with this wording. It may be a misquote, a made-up saying, or a narration from another collection (Musnad Ahmad, Muwatta Malik…). Isnad never calls a saying fabricated.</p>
+    <p>On expert-labelled tests, Isnad's verdicts agree with the experts about 94% of the time. Mistakes are possible: open the source and read it.</p></details>`;
   out.innerHTML = html;
   out.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -91,6 +99,31 @@ function card(c) {
   </article>`;
 }
 
+function replyPanel(cs) {
+  const lines = cs.map((c) => c.reply).filter(Boolean);
+  if (!lines.length) return "";
+  const link = location.origin + "/?q=" + encodeURIComponent($("#text").value.slice(0, 1500));
+  const msg = "تحقّقنا من الاقتباسات في الرسالة (Isnad):\n" + lines.join("\n") + "\n" + link;
+  window.__reply = msg;
+  return `<section class="reply" aria-label="Reply to the group">
+    <div class="label">Reply to the group</div>
+    <p class="meta">A message you can send back to the chat it came from: what each quote really is, and where it is.</p>
+    <pre dir="rtl" lang="ar">${esc(lines.join("\n"))}</pre>
+    <div class="row2"><button type="button" class="btn2" onclick="copyReply(this)">Copy</button>
+    <a class="btn2 wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+  </section>`;
+}
+
+function copyReply(b) {
+  const done = () => { b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = "Copy"), 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(window.__reply).then(done, () => fallbackCopy(done));
+  else fallbackCopy(done);
+}
+function fallbackCopy(done) {
+  const t = document.createElement("textarea"); t.value = window.__reply; document.body.appendChild(t);
+  t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove();
+}
+
 function sentence(x) {
   const r = x.reason || "";
   return r.charAt(0).toUpperCase() + r.slice(1) + ".";
@@ -101,7 +134,7 @@ function ayahPath(c) {
   const v = c.verses[0];
   const range = v.from === v.to ? `${v.from}` : `${v.from}–${v.to}`;
   const exact = c.checks.find((x) => x.part === "Ayah")?.label === "correct";
-  return `<div class="label">${exact ? "Where it is" : "Closest real verse"}</div>
+  return `<div class="label">${exact ? "Where it is" : "Closest real verse, compare the words"}</div>
     <div class="path"><span class="node ar">سورة ${esc(v.surah_name)}</span><span class="arrow">→</span>
     <span class="node hit">Surah ${v.surah}, verse ${range}</span></div>
     <details class="src"><summary>Read the verse</summary>
@@ -118,7 +151,7 @@ function hadithPath(c) {
   path += `<span class="node">this saying</span><span class="arrow">→</span>`;
   path += books.map(([b, nums]) => `<span class="node hit">${esc(c.books_en[b])}${nums[0] ? " #" + nums[0] : ""}</span>`).join("");
   const r = c.records[0];
-  return `<div class="label">${c.exact ? "Found in" : "Closest real hadith"}</div>
+  return `<div class="label">${c.exact ? "Found in" : "Closest real hadith, a different wording to compare"}</div>
     <div class="path">${path}</div>
     <details class="src"><summary>Read it in ${esc(r.book_en)}${r.number ? " #" + r.number : ""}</summary>
       <p class="real" dir="rtl" lang="ar">${esc(r.text)}</p>

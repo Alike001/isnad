@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from .corpus import BOOKS, load
 from .extract import find
-from .verify import MemoryGraph, Settings, Verifier
+from .verify import MemoryGraph, Settings, Verifier, parse_books
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 SETTINGS = Settings(hops=2, near_k=3, fuzzy=0.9, fuzzy_min_words=6)
@@ -56,7 +56,14 @@ def _explain(c, v):
         else:
             res["checks"].append({"part": typ, "label": vd.label, "reason": vd.reason})
     if c["kind"] == "Ayah":
-        locs = (v.get("Ayah").evidence.get("locations") or []) if v.get("Ayah") else []
+        cs = v.get("claimed_source")
+        # when the claimed reference is right, show that occurrence (a phrase can repeat, e.g. 94:5 and 94:6)
+        locs = cs.evidence.get("locations") if cs and cs.label == "correct" and cs.evidence.get("claimed") else None
+        claimed = cs.evidence.get("claimed") if cs else None
+        if locs and isinstance(claimed, list) and claimed[1]:
+            nums = set(claimed[1]) if isinstance(claimed[1], (list, tuple, set)) else {claimed[1]}
+            locs = sorted(locs, key=lambda l: not any(l[1] <= n <= l[2] for n in nums))
+        locs = locs or ((v.get("Ayah").evidence.get("locations") or []) if v.get("Ayah") else [])
         if not locs and v.get("claimed_source"):
             locs = v["claimed_source"].evidence.get("locations") or []
         if not locs:
@@ -84,7 +91,43 @@ def _explain(c, v):
         iv = v.get("isnad")
         if iv and iv.evidence.get("matched"):
             res["narrators"] = {q: (m[0] if m else None) for q, m in iv.evidence["matched"].items()}
+        # a source Isnad does not cover (Ahmad, Malik, ...): never call that hadith fake
+        res["outside"] = bool(c["claimed_source"]) and parse_books(c["claimed_source"])[1] and not exact
+    res["reply"] = _reply_line(c, v, res)
     return res
+
+
+def _short(q, n=70):
+    q = " ".join(q.split())
+    return q if len(q) <= n else q[:n].rsplit(" ", 1)[0] + " …"
+
+
+def _reply_line(c, v, res):
+    """One Arabic line for a reply to the group: what was checked and what is true. Never says 'fabricated'."""
+    lab = {x["part"]: x["label"] for x in res["checks"]}
+    if c["kind"] == "Ayah":
+        q = f"﴿{_short(c['quote'])}﴾"
+        ref = ""
+        if res["verses"]:
+            x = res["verses"][0]
+            ref = f"سورة {x['surah_name']}: {x['from']}" + (f"–{x['to']}" if x["to"] != x["from"] else "")
+        if lab.get("Ayah") != "correct":
+            return f"❌ {q} ليست بلفظ القرآن." + (f" الأقرب: {ref}" if ref else "")
+        if lab.get("claimed_source") == "incorrect":
+            return f"⚠️ {q} الآية صحيحة، وموضعها: {ref}"
+        return f"✅ {q} {ref}"
+    q = f"«{_short(c['quote'])}»"
+    books = res.get("books") or {}
+    where = "، ".join(f"{BOOK_NAME[b][1]}" + (f" ({n[0]})" if n else "") for b, n in list(books.items())[:4])
+    if lab.get("matn") != "correct":
+        if res.get("outside"):
+            return f"❔ {q} ليس في الكتب الستة، ويُنسب إلى «{c['claimed_source']}» وهو خارج ما نتحقق منه."
+        return f"❌ {q} لم نجده بهذا اللفظ في الكتب الستة."
+    if lab.get("claimed_source") == "incorrect":
+        return f"⚠️ {q} النص موجود، ومصدره: {where}"
+    if lab.get("isnad") == "incorrect":
+        return f"⚠️ {q} النص موجود في {where}، لكن لم نجد الراوي المذكور في أسانيده."
+    return f"✅ {q} في {where}"
 
 
 @app.post("/api/check")

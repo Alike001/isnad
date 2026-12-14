@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d1b16'/><path d='M9 22 L16 9 L23 22' stroke='%23f6f1e7' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='16' cy='9' r='2.4' fill='%23e0b04a'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
@@ -51,7 +51,7 @@
       <li><b>Check the words.</b> Is this wording really in the Quran or in one of the six books (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah)? Word for word, not “sounds similar”.</li>
       <li><b>Walk the graph.</b> One saying often appears in several books with different wording. Isnad links them in a graph of 35,000 hadith, 17,000 narrators and 339,000 connections, so it can answer “is this <i>also</i> in Muslim?” and “did Abu Hurayrah narrate it?” A search engine that only finds similar text can't answer those questions.</li>
     </ol>
-    <p class="proof" id="proof">On the IslamicEval 2026 benchmark (real chatbot answers, labelled by experts), Isnad catches wrong citations more accurately than vector search with the same rules. <a href="https://github.com/Alike001/isnad#results">See the numbers</a>.</p>
+    <p class="proof" id="proof">Tested on <a href="https://github.com/Watheq9/IslamicEval2026">IslamicEval 2026</a>: real chatbot answers whose quotes were checked by experts. On its 1,358 dev-set citations, Isnad agrees with the experts on 93.8% of the checks (macro average over verse text, hadith text, narrator and source).</p>
     <p class="small">Built on <a href="https://github.com/hydra-db/hydradb">HydraDB</a> and <a href="https://github.com/hydra-db/selfgraph">SelfGraph</a>. Source texts: the IslamicEval 2026 corpora (Tanzil Quran text and the six books). Isnad checks whether a quote is <i>in</i> the books. It does not grade a hadith's authenticity; ask a scholar for that.</p>
   </section>
 </main>
