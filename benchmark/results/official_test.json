@@ -1,0 +1,8 @@
+{
+  "source": "Organisers' blind evaluator, https://rahafawwad-islamiceval2026-evaluator.hf.space, Subtask 2, submitted 2026-12-14 from account alike001; 0 missing predictions in every file",
+  "citations": 6615,
+  "isnad":     {"file": "test_task_2_isnad.tsv",     "accuracy": 0.9229, "Ayah": 0.9862, "matn": 0.9099, "isnad": 0.8452, "claimed_source": 0.9502},
+  "graph_off": {"file": "test_task_2_graph_off.tsv", "accuracy": 0.8889, "Ayah": 0.9862, "matn": 0.9099, "isnad": 0.7871, "claimed_source": 0.8722},
+  "hybrid":    {"file": "test_task_2_hybrid.tsv",    "accuracy": 0.8785, "Ayah": 0.9757, "matn": 0.9135, "isnad": 0.8043, "claimed_source": 0.8206},
+  "vector":    {"file": "test_task_2_vector.tsv",    "accuracy": 0.7283, "Ayah": 0.7804, "matn": 0.8030, "isnad": 0.7312, "claimed_source": 0.5985}
+}

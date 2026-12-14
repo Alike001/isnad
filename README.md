@@ -71,7 +71,20 @@ The chains themselves are text turned into graph: each hadith's Arabic isnad (ح
 
 Benchmark: **[IslamicEval 2026](https://github.com/Watheq9/IslamicEval2026), Subtask 2 (hallucination identification).** These are real answers from 12 LLMs to real user questions from the Ansari Islamic chatbot, with every quoted verse and hadith labelled by experts. Each citation is split into up to four parts: the verse text, the hadith text (matn), the narrator (isnad) and the claimed source, and each part is labelled *correct* or *incorrect*. The official metric is the macro average of per-part accuracy.
 
-**Headline.** With the same LLM and the same citations, giving the model Isnad's graph evidence instead of vector-RAG passages lifts accuracy from **77.7% to 93.7%** (95% interval for the gain: +8.4 to +25.9 points), with **less than half the tokens and cost**. With the same rules and no LLM, Isnad beats vector RAG by **+12.2 points** on dev (interval +7.6 to +16.9). On "is it really in the book it's attributed to?", the question the graph exists for, it scores **95.1% vs 62.9%**.
+### Official test split: scored by the organisers' blind evaluator
+
+The test answers are withheld by the IslamicEval organisers. We submitted one prediction file per arm to [their evaluator](https://rahafawwad-islamiceval2026-evaluator.hf.space), one submission each, with no resubmits (`benchmark/results/official_test.json`).
+
+| System, 6,615 test citations | Macro | Verse text | Hadith text | Narrator | Claimed source |
+|---|---|---|---|---|---|
+| Vector RAG (top-5, same rules) | 72.8% | 78.0% | 80.3% | 73.1% | 59.9% |
+| Hybrid RAG (vector + keyword) | 87.9% | 97.6% | 91.4% | 80.4% | 82.1% |
+| Graph relations off (exact match only) | 88.9% | 98.6% | 91.0% | 78.7% | 87.2% |
+| **Isnad: graph walk on HydraDB** | **92.3%** | **98.6%** | 91.0% | **84.5%** | **95.0%** |
+
+On unseen data, Isnad beats vector RAG by **+19.5 points**, hybrid RAG by **+4.4**, and its own graph-off control by **+3.4**. The gain sits in exactly the two columns that need relations: narrator (+5.8 over graph-off) and claimed source (+7.8). For reference, the shared-task winner scored 94.52% on this test set with a supervised classifier (TF-IDF + SVM + rules) trained on the labels. Isnad has no trained classifier: it is a lookup and graph walk with five thresholds.
+
+**Dev split and LLM headline.** With the same LLM and the same citations, giving the model Isnad's graph evidence instead of vector-RAG passages lifts accuracy from **77.7% to 93.7%** (95% interval for the gain: +8.4 to +25.9 points), with **less than half the tokens and cost**. With the same rules and no LLM, Isnad beats vector RAG by **+12.2 points** on dev (interval +7.6 to +16.9). On "is it really in the book it's attributed to?", the question the graph exists for, it scores **95.1% vs 62.9%**.
 
 ### Official dev split, scored with the organisers' method (1,358 citations; our scorer matches their `task2_scoring.py` exactly)
 
