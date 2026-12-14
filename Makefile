@@ -1,0 +1,32 @@
+# Isnad: every number in the README comes from `make eval`.
+PY ?= .venv/bin/python
+DATA = https://raw.githubusercontent.com/Watheq9/IslamicEval2026/HEAD
+FILES = Corpora/quranic_verses.json Corpora/six_hadith_books.json dev_set/dev.jsonl dev_set/dev_task_2.tsv \
+        train_set/train.jsonl test_set/test_task_2.tsv test_set/reference.jsonl Scoring_scripts/task2_scoring.py
+
+.PHONY: setup data hydradb graph eval eval-memory app test clean
+
+setup:            ## python env
+	python3 -m venv .venv && $(PY) -m pip install -q -r requirements.txt
+
+data:             ## official IslamicEval 2026 data (CC BY 4.0)
+	@for f in $(FILES); do mkdir -p data/raw/$$(dirname $$f); [ -s data/raw/$$f ] || curl -fsSL -o data/raw/$$f $(DATA)/$$f; done
+	$(PY) -m isnad.corpus
+
+hydradb:          ## start a local HydraDB 0.5.0 node (docker)
+	./scripts/hydradb.sh
+
+graph: data       ## write the hadith/Quran graph into HydraDB through SelfGraph
+	$(PY) -m isnad.graph_build
+
+eval: data        ## every README number, against HydraDB (LLM rows replay from data/llm_cache, no key needed)
+	$(PY) -m isnad.run_eval
+
+eval-memory: data ## same, with the in-memory reference graph (no docker)
+	ISNAD_GRAPH=memory $(PY) -m isnad.run_eval
+
+test:
+	$(PY) -m pytest -q tests
+
+app:              ## the web app on http://localhost:8000
+	$(PY) -m uvicorn isnad.app:app --host 0.0.0.0 --port 8000

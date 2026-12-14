@@ -1,0 +1,8 @@
+.venv/
+.hydradb/
+__pycache__/
+*.pyc
+data/raw/
+data/build/
+.env
+*.kuzu

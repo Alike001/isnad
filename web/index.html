@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Isnad: check the verses and hadith an AI quotes</title>
+<meta name="description" content="Paste an AI answer or a forwarded message. Isnad checks every Quran verse and hadith against the books, and shows where each one really comes from.">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d1b16'/><path d='M9 22 L16 9 L23 22' stroke='%23f6f1e7' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='16' cy='9' r='2.4' fill='%23e0b04a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 25 L16 7 L26 25" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7" r="2.6" fill="var(--gold)"/><circle cx="11" cy="16" r="1.8" fill="currentColor"/><circle cx="21" cy="16" r="1.8" fill="currentColor"/></svg>
+      <span>Isnad</span>
+    </div>
+    <a class="toplink" href="#how">How it works</a>
+  </header>
+
+  <section class="hero">
+    <h1>Did the Prophet ﷺ really say that?</h1>
+    <p class="lede">AI chatbots and forwarded messages quote the Quran and hadith all the time, and often get them wrong. Paste the text. Isnad checks every quote against the six hadith books and the Quran, and shows you where each one really comes from.</p>
+  </section>
+
+  <form id="form" class="box" autocomplete="off">
+    <label for="text" class="sr">Text to check</label>
+    <textarea id="text" dir="auto" rows="7" placeholder="Paste an answer from a chatbot, or a message someone forwarded you…"></textarea>
+    <div class="row">
+      <button id="go" type="submit">Check the quotes</button>
+      <span class="hint" id="hint">Arabic text. Nothing is saved.</span>
+    </div>
+    <div class="examples" role="group" aria-label="Examples">
+      <span>Try:</span>
+      <button type="button" data-ex="forward">A forwarded message</button>
+      <button type="button" data-ex="chatbot">A chatbot answer</button>
+      <button type="button" data-ex="good">An answer that gets it right</button>
+    </div>
+  </form>
+
+  <section id="out" aria-live="polite"></section>
+
+  <section id="how" class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Find the quotes.</b> Every quoted verse or saying, with the source the text claims (“narrated by Bukhari”, “Surah 2:255”) and the narrator it names.</li>
+      <li><b>Check the words.</b> Is this wording really in the Quran or in one of the six books (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah)? Word for word, not “sounds similar”.</li>
+      <li><b>Walk the graph.</b> One saying often appears in several books with different wording. Isnad links them in a graph of 35,000 hadith, 17,000 narrators and 339,000 connections, so it can answer “is this <i>also</i> in Muslim?” and “did Abu Hurayrah narrate it?” A search engine that only finds similar text can't answer those questions.</li>
+    </ol>
+    <p class="proof" id="proof">On the IslamicEval 2026 benchmark (real chatbot answers, labelled by experts), Isnad catches wrong citations more accurately than vector search with the same rules. <a href="https://github.com/Alike001/isnad#results">See the numbers</a>.</p>
+    <p class="small">Built on <a href="https://github.com/hydra-db/hydradb">HydraDB</a> and <a href="https://github.com/hydra-db/selfgraph">SelfGraph</a>. Source texts: the IslamicEval 2026 corpora (Tanzil Quran text and the six books). Isnad checks whether a quote is <i>in</i> the books. It does not grade a hadith's authenticity; ask a scholar for that.</p>
+  </section>
+</main>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
