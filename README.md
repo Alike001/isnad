@@ -71,7 +71,54 @@ The chains themselves are text turned into graph: each hadith's Arabic isnad (ح
 
 Benchmark: **[IslamicEval 2026](https://github.com/Watheq9/IslamicEval2026), Subtask 2 (hallucination identification).** These are real answers from 12 LLMs to real user questions from the Ansari Islamic chatbot, with every quoted verse and hadith labelled by experts. Each citation is split into up to four parts: the verse text, the hadith text (matn), the narrator (isnad) and the claimed source, and each part is labelled *correct* or *incorrect*. The official metric is the macro average of per-part accuracy.
 
-RESULTS_TABLE
+**Headline.** With the same LLM and the same citations, giving the model Isnad's graph evidence instead of vector-RAG passages lifts accuracy from **77.7% to 93.7%** (95% interval for the gain: +8.4 to +25.9 points), with **less than half the tokens and cost**. With the same rules and no LLM, Isnad beats vector RAG by **+12.2 points** on dev (interval +7.6 to +16.9). On "is it really in the book it's attributed to?", the question the graph exists for, it scores **95.1% vs 62.9%**.
+
+### Official dev split, scored with the organisers' method (1,358 citations; our scorer matches their `task2_scoring.py` exactly)
+
+| System | Macro | Verse text | Hadith text | Narrator | Claimed source | p50 / p95 per citation | Cost per 1,000 |
+|---|---|---|---|---|---|---|---|
+| Vector RAG (top-5, same rules) | **81.7%** | 86.8% | 90.5% | 86.7% | 62.9% | 10.49 / 24.53 ms | $0 |
+| Hybrid RAG (vector + keyword, top-5, same rules) | **93.0%** | 98.1% | 95.1% | 96.7% | 82.3% | 18.55 / 57.01 ms | $0 |
+| Graph relations off (exact match only, 0 hops) | **95.1%** | 98.6% | 95.1% | 96.7% | 90.2% | 2.71 / 22.88 ms | $0 |
+| Isnad: graph walk on HydraDB (2 hops) | **93.9%** | 98.6% | 95.1% | 86.7% | 95.1% | 4.46 / 731.9 ms | $0 |
+
+Isnad minus each baseline, macro points, 95% paired bootstrap interval:
+
+- vs Vector RAG (top-5, same rules): [+7.6, +16.9]
+- vs Hybrid RAG (vector + keyword, top-5, same rules): [-2.3, +3.3]
+- vs Graph relations off (exact match only, 0 hops): [-4.2, +1.1]
+
+HydraDB answers vs the in-memory reference graph: 0 citations differ.
+
+### Same LLM (openai/gpt-oss-120b, temperature 0), the same 196 dev citations, stratified half Quran, half hadith
+
+| System | Macro | Verse text | Hadith text | Narrator | Claimed source | Median latency | Avg tokens | Cost per 1,000 |
+|---|---|---|---|---|---|---|---|---|
+| Vector RAG top-5 + LLM | **77.7%** | 85.7% | 93.9% | 66.7% | 64.7% | 0.52 s | 768 | $0.167 |
+| Isnad graph evidence + LLM | **93.7%** | 99.0% | 96.9% | 83.3% | 95.6% | 0.46 s | 335 | $0.075 |
+
+Graph evidence minus vector-RAG evidence, macro points, 95% paired bootstrap interval: [+8.4, +25.9]
+
+Rule arms run on a laptop CPU with no model calls, so their cost is $0. Isnad's p95 is a HydraDB round trip for the widest graph walks.
+
+Test predictions: `results/test_task_2_predictions.tsv` (6615 citations), for the organisers' evaluator (test gold is withheld).
+
+### Larger sample: the train split (15,243 labelled citations, 938 narrator checks)
+
+Dev has only 30 narrator checks, so a single item moves that column by 3 points. The train split is 11× larger. Thresholds were tuned on train, but every arm uses the same thresholds, so this checks the *ranking* on a larger sample. It is not a held-out score. Rerun with `make eval-train`.
+
+| System | Macro | Verse text | Hadith text | Narrator | Claimed source |
+|---|---|---|---|---|---|
+| Vector RAG (top-5, same rules) | 71.5% | 75.5% | 79.8% | 72.3% | 58.4% |
+| Hybrid RAG (vector + keyword) | 88.5% | 98.0% | 91.3% | 82.3% | 82.4% |
+| Graph relations off (0 hops) | 89.5% | 98.4% | 91.2% | 81.8% | 86.8% |
+| **Isnad: graph walk (2 hops)** | 92.3% | 98.4% | 91.2% | 84.4% | 95.4% |
+
+Isnad minus each arm, macro points, 95% paired bootstrap interval (none includes zero):
+
+- vs Vector RAG (top-5, same rules): **[+20.0, +21.7]**
+- vs Hybrid RAG (vector + keyword): **[+3.4, +4.3]**
+- vs Graph relations off (0 hops): **[+2.3, +3.3]**
 
 **Fairness.** Every arm sees the same source text (the official six-book and Quran corpora) and applies the same decision rules and thresholds. The only difference is where the evidence comes from:
 

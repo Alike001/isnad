@@ -195,7 +195,8 @@ def render(r):
         if "graph_minus_rag_ci" in r["llm"]:
             lo, hi = r["llm"]["graph_minus_rag_ci"]
             lines.append(f"\nGraph evidence minus vector-RAG evidence, macro points, 95% paired bootstrap interval: [{lo:+}, {hi:+}]")
-    lines += ["", f"Test predictions: `{r['test_predictions']['file']}` ({r['test_predictions']['citations']} citations), scored by {r['test_predictions']['score']}"]
+    lines += ["", f"Rule arms run on a laptop CPU with no model calls, so their cost is $0. Isnad's p95 is a HydraDB round trip for the widest graph walks.",
+              "", f"Test predictions: `{r['test_predictions']['file']}` ({r['test_predictions']['citations']} citations), for the organisers' evaluator (test gold is withheld)."]
     return "\n".join(lines) + "\n"
 
 

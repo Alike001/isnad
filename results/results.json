@@ -1,0 +1,142 @@
+{
+ "split": "IslamicEval 2026 Subtask 2, official dev split",
+ "citations": 1358,
+ "arms": [
+  {
+   "Ayah": 0.8681948424068768,
+   "matn": 0.9047619047619048,
+   "isnad": 0.8666666666666667,
+   "claimed_source": 0.6293706293706294,
+   "macro": 0.8172485108015194,
+   "n": {
+    "Ayah": 698,
+    "matn": 588,
+    "claimed_source": 429,
+    "isnad": 30
+   },
+   "secs": 16.4,
+   "arm": "Vector RAG (top-5, same rules)",
+   "ms_p50": 10.49,
+   "ms_p95": 24.53,
+   "usd_per_1000": 0.0
+  },
+  {
+   "Ayah": 0.9813753581661891,
+   "matn": 0.9506802721088435,
+   "isnad": 0.9666666666666667,
+   "claimed_source": 0.8228438228438228,
+   "macro": 0.9303915299463805,
+   "n": {
+    "Ayah": 698,
+    "matn": 588,
+    "claimed_source": 429,
+    "isnad": 30
+   },
+   "secs": 32.9,
+   "arm": "Hybrid RAG (vector + keyword, top-5, same rules)",
+   "ms_p50": 18.55,
+   "ms_p95": 57.01,
+   "usd_per_1000": 0.0
+  },
+  {
+   "Ayah": 0.9856733524355301,
+   "matn": 0.9506802721088435,
+   "isnad": 0.9666666666666667,
+   "claimed_source": 0.9020979020979021,
+   "macro": 0.9512795483272356,
+   "n": {
+    "Ayah": 698,
+    "matn": 588,
+    "claimed_source": 429,
+    "isnad": 30
+   },
+   "secs": 8.8,
+   "arm": "Graph relations off (exact match only, 0 hops)",
+   "ms_p50": 2.71,
+   "ms_p95": 22.88,
+   "usd_per_1000": 0.0
+  },
+  {
+   "Ayah": 0.9856733524355301,
+   "matn": 0.9506802721088435,
+   "isnad": 0.8666666666666667,
+   "claimed_source": 0.951048951048951,
+   "macro": 0.9385173105649979,
+   "n": {
+    "Ayah": 698,
+    "matn": 588,
+    "claimed_source": 429,
+    "isnad": 30
+   },
+   "secs": 199.7,
+   "arm": "Isnad: graph walk on HydraDB (2 hops)",
+   "ms_p50": 4.46,
+   "ms_p95": 731.9,
+   "usd_per_1000": 0.0
+  }
+ ],
+ "isnad_vs": {
+  "Vector RAG (top-5, same rules)": [
+   7.6,
+   16.9
+  ],
+  "Hybrid RAG (vector + keyword, top-5, same rules)": [
+   -2.3,
+   3.3
+  ],
+  "Graph relations off (exact match only, 0 hops)": [
+   -4.2,
+   1.1
+  ]
+ },
+ "hydradb_vs_memory_disagreements": 0,
+ "test_predictions": {
+  "file": "results/test_task_2_predictions.tsv",
+  "citations": 6615,
+  "score": "submit to the official evaluator: https://huggingface.co/spaces/RahafAwwad/IslamicEval2026-evaluator"
+ },
+ "llm": {
+  "llm_vector_rag": {
+   "Ayah": 0.8571428571428571,
+   "matn": 0.9387755102040817,
+   "isnad": 0.6666666666666666,
+   "claimed_source": 0.6470588235294118,
+   "macro": 0.7774109643857543,
+   "arm": "Vector RAG top-5 + LLM",
+   "model": "openai/gpt-oss-120b",
+   "n": {
+    "Ayah": 98,
+    "claimed_source": 68,
+    "matn": 98,
+    "isnad": 6
+   },
+   "citations": 196,
+   "usd_per_1000": 0.167,
+   "s_p50": 0.5225355624999247,
+   "tokens_avg": 768
+  },
+  "llm_isnad_graph": {
+   "Ayah": 0.9897959183673469,
+   "matn": 0.9693877551020408,
+   "isnad": 0.8333333333333334,
+   "claimed_source": 0.9558823529411765,
+   "macro": 0.9370998399359745,
+   "arm": "Isnad graph evidence + LLM",
+   "model": "openai/gpt-oss-120b",
+   "n": {
+    "Ayah": 98,
+    "claimed_source": 68,
+    "matn": 98,
+    "isnad": 6
+   },
+   "citations": 196,
+   "usd_per_1000": 0.075,
+   "s_p50": 0.4639725114999692,
+   "tokens_avg": 335
+  },
+  "graph_minus_rag_ci": [
+   8.4,
+   25.9
+  ]
+ }
+}
