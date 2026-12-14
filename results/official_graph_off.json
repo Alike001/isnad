@@ -1,0 +1,14 @@
+{
+ "dev_official_scorer": "Traceback (most recent call last):\n  File \"/home/ali/Desktop/hydra/isnad/data/raw/Scoring_scripts/task2_scoring.py\", line 7, in <module>\n    import pandas as pd\nModuleNotFoundError: No module named 'pandas'",
+ "test_official_evaluator": {
+  "markdown": "⚠️ Please sign in with Hugging Face first (button above).",
+  "table": {
+   "headers": [
+    "Metric",
+    "Value"
+   ],
+   "data": [],
+   "metadata": null
+  }
+ }
+}

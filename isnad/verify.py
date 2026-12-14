@@ -249,7 +249,8 @@ class Verdict:
 
 @dataclass
 class Settings:
-    hops: int = 2
+    hops: int = 2  # walk depth for the claimed book
+    isnad_hops: int | None = None  # walk depth for the named narrator (None: same as hops)
     source_rule: str = "all"  # all claimed in-corpus books must carry it | any
     isnad_rule: str = "companion"  # companion (last named) | all
     fuzzy: float = 1.0  # in-order word coverage that still counts as an attested wording
@@ -335,7 +336,7 @@ class Verifier:
             elif not quoted:
                 out["isnad"] = Verdict("correct", "no narrator named", {})
             else:
-                nar = self.g.narrators_of(att_hids, self.s.hops)
+                nar = self.g.narrators_of(att_hids, self.s.hops if self.s.isnad_hops is None else self.s.isnad_hops)
                 check = quoted[-1:] if self.s.isnad_rule == "companion" else quoted
                 matched = {q: next((n for n in nar if names_match(q, n)), None) for q in check}
                 lab = "correct" if all(matched.values()) else "incorrect"
