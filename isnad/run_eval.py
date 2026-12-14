@@ -83,28 +83,42 @@ def write_test_predictions(verifier, path):
 
 
 def llm_arms(corpus, isnad_verifier, rag_verifier, dev):
+    """Same LLM, two kinds of evidence. Scored on the citations both arms answered (paired)."""
     from . import llm_arms as L
 
-    smp = L.sample(dev, int(os.environ.get("ISNAD_LLM_N", "100")))
-    rows = {}
-    for arm, ev in (("llm_vector_rag", lambda c: L.rag_evidence(rag_verifier, c)),
-                    ("llm_isnad_graph", lambda c: L.graph_evidence(isnad_verifier, c))):
-        acc = collections.Counter(); tot = collections.Counter(); cost = 0.0; secs = []; toks = []
-        for c in smp:
-            r = L.ask(arm, c, ev(c))
-            cost += L.cost(r); secs.append(r["secs"]); toks.append(r["in"] + r["out"])
-            for t, s in c["segs"].items():
-                if s["label"] not in ("correct", "incorrect"):
+    smp = L.sample(dev)
+    arms = (("llm_vector_rag", "Vector RAG top-5 + LLM", lambda c: L.rag_evidence(rag_verifier, c)),
+            ("llm_isnad_graph", "Isnad graph evidence + LLM", lambda c: L.graph_evidence(isnad_verifier, c)))
+    timed = {}
+    for arm, _, ev in arms:
+        lat = {}
+        def ev_t(c, ev=ev, lat=lat):
+            t = time.perf_counter(); e = ev(c); lat[(c["rid"], c["aid"])] = time.perf_counter() - t; return e
+        timed[arm] = (L.run_arm(arm, smp, ev_t), lat)
+    both = [c for c in smp if all((c["rid"], c["aid"]) in timed[a][0] for a, _, _ in arms)]
+    rows, correct = {}, {}
+    for arm, name, _ in arms:
+        replies, lat = timed[arm]
+        acc = collections.Counter(); tot = collections.Counter(); cost = 0.0; secs = []; toks = []; pc = {}
+        for c in both:
+            k = (c["rid"], c["aid"]); r = replies[k]
+            cost += L.cost(r); secs.append(r["secs"] + lat.get(k, 0)); toks.append(r["in"] + r["out"])
+            lab = {str(x).lower(): str(v).lower() for x, v in r["labels"].items()}
+            pc[k] = {}
+            for t, sg in c["segs"].items():
+                if sg["label"] not in ("correct", "incorrect"):
                     continue
-                lab = {str(k).lower(): str(v).lower() for k, v in r["labels"].items()}
                 # the model sometimes names verse text "matn"; a missing answer counts against the arm
                 pred = lab.get(t.lower()) or (lab.get("matn") if t == "Ayah" else None) or "missing"
-                tot[t] += 1; acc[t] += int(pred == s["label"])
+                ok = int(pred == sg["label"]); tot[t] += 1; acc[t] += ok; pc[k][t] = ok
         per = {t: acc[t] / tot[t] for t in TYPES if tot[t]}
         per["macro"] = sum(per.values()) / len(per)
-        per.update({"arm": arm, "n": dict(tot), "citations": len(smp), "usd_per_1000": round(cost / len(smp) * 1000, 3),
-                    "s_p50": statistics.median(secs), "tokens_avg": round(sum(toks) / len(toks))})
-        rows[arm] = per
+        per.update({"arm": name, "model": L.MODEL, "n": dict(tot), "citations": len(both),
+                    "usd_per_1000": round(cost / max(len(both), 1) * 1000, 3),
+                    "s_p50": statistics.median(secs) if secs else 0, "tokens_avg": round(sum(toks) / max(len(toks), 1))})
+        rows[arm] = per; correct[arm] = {k: v for k, v in pc.items() if v}
+    if both:
+        rows["graph_minus_rag_ci"] = bootstrap_diff(correct["llm_isnad_graph"], correct["llm_vector_rag"])
     return rows
 
 
@@ -168,14 +182,18 @@ def render(r):
         lines.append(f"- vs {n}: [{lo:+}, {hi:+}]")
     if "hydradb_vs_memory_disagreements" in r:
         lines.append(f"\nHydraDB answers vs the in-memory reference graph: {r['hydradb_vs_memory_disagreements']} citations differ.")
-    llm = r.get("llm", {})
-    if llm and "skipped" not in llm:
-        n = next(iter(llm.values()))["citations"]
-        lines += ["", f"### Same LLM (gpt-oss-20b), fixed stratified sample of {n} dev citations", "",
+    llm = {k: v for k, v in r.get("llm", {}).items() if isinstance(v, dict)}
+    if llm:
+        first = next(iter(llm.values()))
+        n = first["citations"]
+        lines += ["", f"### Same LLM ({first['model']}, temperature 0), the same {n} dev citations, stratified half Quran, half hadith", "",
                   "| System | Macro | Verse text | Hadith text | Narrator | Claimed source | Median latency | Avg tokens | Cost per 1,000 |", "|---|---|---|---|---|---|---|---|---|"]
         for a in llm.values():
             g = lambda k: pct(a[k]) if k in a else "n/a"
             lines.append(f"| {a['arm']} | **{pct(a['macro'])}** | {g('Ayah')} | {g('matn')} | {g('isnad')} | {g('claimed_source')} | {a['s_p50']:.2f} s | {a['tokens_avg']} | ${a['usd_per_1000']} |")
+        if "graph_minus_rag_ci" in r["llm"]:
+            lo, hi = r["llm"]["graph_minus_rag_ci"]
+            lines.append(f"\nGraph evidence minus vector-RAG evidence, macro points, 95% paired bootstrap interval: [{lo:+}, {hi:+}]")
     lines += ["", f"Test predictions: `{r['test_predictions']['file']}` ({r['test_predictions']['citations']} citations), scored by {r['test_predictions']['score']}"]
     return "\n".join(lines) + "\n"
 

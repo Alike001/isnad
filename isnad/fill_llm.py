@@ -9,15 +9,14 @@ from .verify import MemoryGraph, Verifier
 
 arm = sys.argv[1]
 c = load()
-smp = L.sample(load_labelled("dev"), 100)
+smp = L.sample(load_labelled("dev"))
 if arm == "llm_isnad_graph":
-    v = Verifier(c, MemoryGraph(c, 0.25), SETTINGS)
+    from .hydra import HydraGraph
+    v = Verifier(c, HydraGraph(0.25), SETTINGS)  # exactly the verifier make eval uses, so replays hit the cache
     ev = lambda x: L.graph_evidence(v, x)
 else:
     from .baselines import RetrievalVerifier, VectorIndex
     rv = RetrievalVerifier(c, VectorIndex(c), "vector")
     ev = lambda x: L.rag_evidence(rv, x)
-for i, x in enumerate(smp):
-    L.ask(arm, x, ev(x))
-    print(i + 1, flush=True)
+L.run_arm(arm, smp, ev, progress=True)
 print("done")

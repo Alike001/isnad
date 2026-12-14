@@ -4,6 +4,8 @@
 
 > In the official IslamicEval 2026 data, **79% of the hadith texts and 68% of the Quran verses quoted by 12 LLMs were wrong** (467 of 588 and 476 of 698 in the dev split). Muslims ask chatbots about their religion every day, and fabricated "hadith" spread on WhatsApp every day. Nobody checks the quotes.
 
+**Try it: [getisnad.vercel.app](https://getisnad.vercel.app)**. It works on any phone, needs no login, and nothing is stored. Open [a forwarded message](https://getisnad.vercel.app/?ex=forward) or [a chatbot answer](https://getisnad.vercel.app/?ex=chatbot) to see it work.
+
 Isnad (إسناد) is the chain of narrators that carries a hadith back to the Prophet ﷺ. Checking a hadith has always meant walking that chain. Isnad walks it as a graph, stored in [HydraDB](https://github.com/hydra-db/hydradb) and written through [SelfGraph](https://github.com/hydra-db/selfgraph).
 
 ---

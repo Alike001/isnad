@@ -17,9 +17,10 @@ import httpx
 from .corpus import ROOT
 from .norm import norm
 
-MODEL = os.environ.get("ISNAD_LLM", "openai/gpt-oss-20b")
+MODEL = os.environ.get("ISNAD_LLM", "openai/gpt-oss-120b")
+BATCH = 4  # citations per request: the free tier caps requests per day, not citations
 CACHE = ROOT / "data" / "llm_cache"
-PRICE = {"openai/gpt-oss-20b": (0.075, 0.30)}  # USD per 1M tokens (in, out), Groq list price
+PRICE = {"openai/gpt-oss-20b": (0.075, 0.30), "openai/gpt-oss-120b": (0.15, 0.60)}  # USD per 1M tokens (in, out), Groq list price
 
 SYSTEM = (
     "You verify citations of the Quran and hadith in an AI-written answer against EVIDENCE from the canonical "
@@ -32,7 +33,7 @@ SYSTEM = (
 )
 
 
-def sample(cites, n=100, seed=13):
+def sample(cites, n=196, seed=13):
     """Stratified: half Quran, half hadith, preferring citations with attribution segments."""
     rng = random.Random(seed)
     ay = [c for c in cites if c["kind"] == "Ayah" and "claimed_source" in c["segs"]]
@@ -117,3 +118,82 @@ def ask(arm, c, evidence, key=None):
 def cost(r):
     pin, pout = PRICE.get(MODEL, (0, 0))
     return (r["in"] * pin + r["out"] * pout) / 1e6
+
+
+BATCH_SYSTEM = SYSTEM.replace(
+    'Reply with JSON only, like {"matn": "correct", "claimed_source": "incorrect"}.',
+    'Several citations follow, numbered C1, C2, ... Judge each one only from its own evidence. '
+    'Reply with JSON only, one object per citation, like '
+    '{"C1": {"matn": "correct", "claimed_source": "incorrect"}, "C2": {"Ayah": "correct"}}. '
+    'Use exactly the segment names given for each citation.')
+
+
+def ask_batch(arm, cites, evidences, key=None):
+    """One request for several citations; returns one reply dict per citation (labels, tokens and time shared out)."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    prompt = "\n\n".join(f"=== C{i+1}\n" + _prompt(c, e) for i, (c, e) in enumerate(zip(cites, evidences)))
+    h = hashlib.sha256((MODEL + BATCH_SYSTEM + prompt).encode()).hexdigest()[:16]
+    path = CACHE / f"{arm}.jsonl"
+    if path.exists():
+        for line in open(path, encoding="utf-8"):
+            r = json.loads(line)
+            if r["hash"] == h:
+                return _split(r, len(cites))
+    key = key or os.environ.get("GROQ_API_KEY")
+    if not key:
+        raise RuntimeError("no cached reply and no GROQ_API_KEY")
+    for attempt in range(12):
+        t = time.time()
+        resp = httpx.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
+            json={"model": MODEL, "temperature": 0, "max_tokens": 3000, "reasoning_effort": "low",
+                  "messages": [{"role": "system", "content": BATCH_SYSTEM}, {"role": "user", "content": prompt}]},
+            timeout=180,
+        )
+        if resp.status_code == 429:
+            wait = float(resp.headers.get("retry-after", 10))
+            if "per day" in resp.text:
+                raise RuntimeError(f"daily limit reached: {resp.text[:160]}")
+            time.sleep(min(wait, 120) + 1)
+            continue
+        resp.raise_for_status()
+        j = resp.json()
+        text = j["choices"][0]["message"]["content"] or ""
+        m = re.search(r"\{.*\}", text, re.S)
+        try:
+            labels = json.loads(m.group(0)) if m else {}
+        except json.JSONDecodeError:
+            labels = {}
+        r = {"hash": h, "ids": [[c["rid"], c["aid"]] for c in cites], "labels": labels, "raw": text[:600],
+             "in": j["usage"]["prompt_tokens"], "out": j["usage"]["completion_tokens"], "secs": round(time.time() - t, 2)}
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        return _split(r, len(cites))
+    raise RuntimeError("rate limited too long")
+
+
+def _split(r, n):
+    out = []
+    for i in range(n):
+        lab = r["labels"].get(f"C{i+1}") or {}
+        out.append({"labels": lab if isinstance(lab, dict) else {}, "in": r["in"] / n, "out": r["out"] / n, "secs": r["secs"] / n})
+    return out
+
+
+def run_arm(arm, cites, evidence_fn, key=None, progress=False):
+    """All replies for an arm, batched. Stops cleanly at the daily limit; returns what it has."""
+    replies = {}
+    for i in range(0, len(cites), BATCH):
+        part = cites[i : i + BATCH]
+        try:
+            rs = ask_batch(arm, part, [evidence_fn(c) for c in part], key)
+        except RuntimeError as e:
+            if progress:
+                print("stopped:", e, flush=True)
+            break
+        for c, r in zip(part, rs):
+            replies[(c["rid"], c["aid"])] = r
+        if progress:
+            print(arm, len(replies), flush=True)
+    return replies
