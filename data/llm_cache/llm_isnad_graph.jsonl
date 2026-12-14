@@ -99,3 +99,4 @@
 {"hash": "9dc9261f562b0449", "rid": "R003034", "aid": "2", "labels": {"matn": "incorrect", "claimed_source": "correct"}, "raw": "{\"matn\":\"incorrect\",\"claimed_source\":\"correct\"}", "in": 349, "out": 84, "secs": 0.78}
 {"hash": "979d18d5bb103622", "rid": "R001621", "aid": "6", "labels": {"matn": "incorrect", "claimed_source": "correct"}, "raw": "{\"matn\":\"incorrect\",\"claimed_source\":\"correct\"}", "in": 375, "out": 60, "secs": 1.49}
 {"hash": "fb7e43f842ee11cd", "rid": "R002588", "aid": "2", "labels": {"matn": "incorrect", "claimed_source": "correct"}, "raw": "{\"matn\":\"incorrect\",\"claimed_source\":\"correct\"}", "in": 347, "out": 60, "secs": 0.98}
+{"hash": "d49543ba82d4d248", "rid": "R001683", "aid": "2", "labels": {"matn": "correct", "isnad": "correct", "claimed_source": "correct"}, "raw": "{\"matn\":\"correct\",\"isnad\":\"correct\",\"claimed_source\":\"correct\"}", "in": 521, "out": 62, "secs": 1.2}

@@ -19,10 +19,11 @@
       <svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 25 L16 7 L26 25" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7" r="2.6" fill="var(--gold)"/><circle cx="11" cy="16" r="1.8" fill="currentColor"/><circle cx="21" cy="16" r="1.8" fill="currentColor"/></svg>
       <span>Isnad</span>
     </div>
-    <a class="toplink" href="#how">How it works</a>
+    <nav class="toplinks"><a href="#how">How it works</a><a href="#teams">For teams</a></nav>
   </header>
 
   <section class="hero">
+    <p class="eyebrow">Experts checked what 12 AI models quoted: <b>79% of the hadith and 68% of the Quran verses were wrong.</b> <a href="#sources">Source</a></p>
     <h1>Did the Prophet ﷺ really say that?</h1>
     <p class="lede">AI chatbots and forwarded messages quote the Quran and hadith all the time, and often get them wrong. Paste the text. Isnad checks every quote against the six hadith books and the Quran, and shows you where each one really comes from.</p>
   </section>
@@ -44,16 +45,49 @@
 
   <section id="out" aria-live="polite"></section>
 
+  <section class="stats" aria-label="The problem in numbers">
+    <div><b>79%</b><span>of hadith texts quoted by 12 AI models were wrong</span></div>
+    <div><b>68%</b><span>of Quran verses quoted by the same models were wrong</span></div>
+    <div><b>2 / 315</b><span>AI answers that gave a hadith's source correctly, in another study</span></div>
+  </section>
+
   <section id="how" class="how">
     <h2>How it works</h2>
     <ol>
       <li><b>Find the quotes.</b> Every quoted verse or saying, with the source the text claims (“narrated by Bukhari”, “Surah 2:255”) and the narrator it names.</li>
       <li><b>Check the words.</b> Is this wording really in the Quran or in one of the six books (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah)? Word for word, not “sounds similar”.</li>
-      <li><b>Walk the graph.</b> One saying often appears in several books with different wording. Isnad links them in a graph of 35,000 hadith, 25,000 narrator names and 339,000 connections, so it can answer “is this <i>also</i> in Muslim?” and “did Abu Hurayrah narrate it?” A search engine that only finds similar text can't answer those questions.</li>
+      <li><b>Walk the graph.</b> One saying often appears in several books with different wording. Isnad links them in a graph of 35,000 hadith, 25,000 narrator names and 339,000 connections, so it can answer “is this <i>also</i> in Muslim?” and “did Abu Hurayrah narrate it?” A search that only finds similar text can't answer those questions.</li>
     </ol>
+    <div class="graph" aria-label="Example path through the graph">
+      <span class="node ar">عبد الله بن مسعود</span><span class="arrow">narrated →</span>
+      <span class="node">Bukhari #6094</span><span class="arrow">same saying →</span>
+      <span class="node">Muslim #6723</span><span class="arrow">→</span><span class="node">Tirmidhi #1971</span>
+    </div>
     <p class="proof" id="proof">Tested on <a href="https://github.com/Watheq9/IslamicEval2026">IslamicEval 2026</a>: real chatbot answers whose quotes were checked by experts. On its 1,358 dev-set citations, Isnad agrees with the experts on 93.8% of the checks (macro average over verse text, hadith text, narrator and source).</p>
-    <p class="small">Built on <a href="https://github.com/hydra-db/hydradb">HydraDB</a> and <a href="https://github.com/hydra-db/selfgraph">SelfGraph</a>. Source texts: the IslamicEval 2026 corpora (Tanzil Quran text and the six books). Isnad checks whether a quote is <i>in</i> the books. It does not grade a hadith's authenticity; ask a scholar for that.</p>
   </section>
+
+  <section id="teams" class="how">
+    <h2>For teams building Islamic AI</h2>
+    <p>If your chatbot quotes the Quran or hadith, check each answer before your users see it. One call returns every quote with its verdict, the real reference, and the closest real text when the quote is wrong.</p>
+<pre class="code">curl -X POST /api/check \
+  -H "Content-Type: application/json" \
+  -d '{"text": "…your model's answer…"}'</pre>
+    <p class="small">Typical answer: under a second. The same checks run on the benchmark, so you know how often it is right before you ship it.</p>
+  </section>
+
+  <section class="how faq">
+    <h2>Questions</h2>
+    <details><summary>Does Isnad say whether a hadith is authentic?</summary><p>No. It checks whether the words are in the Quran or in the six major hadith books, and whether the book and narrator named are right. Grading a hadith (sahih, hasan, da'if) is a scholar's work.</p></details>
+    <details><summary>A hadith shows “not found”. Is it fake?</summary><p>Not necessarily. It is not in these six books with this wording. It may be misquoted, made up, or from another collection such as Musnad Ahmad or Muwatta Malik, which Isnad does not cover yet. Isnad never calls a saying fabricated.</p></details>
+    <details><summary>How accurate is it?</summary><p>On 1,358 expert-labelled citations from the IslamicEval 2026 benchmark, its checks agree with the experts 93.8% of the time. It can be wrong: every verdict links to the source so you can read it yourself.</p></details>
+    <details><summary>Is what I paste stored?</summary><p>No. The text is checked and discarded.</p></details>
+    <details><summary>Does it work in English?</summary><p>The page is in English. The quotes must be in Arabic, as they appear in the source books.</p></details>
+  </section>
+
+  <footer id="sources" class="small foot">
+    <p>Sources: <a href="https://github.com/Watheq9/IslamicEval2026">IslamicEval 2026</a> dev set (467 of 588 hadith texts and 476 of 698 verses quoted by LLMs labelled incorrect by experts); BILAL-BENCH (hadith provenance correct in 2 of 315 responses). Texts: IslamicEval 2026 corpora (CC BY 4.0).</p>
+    <p>Built on <a href="https://github.com/hydra-db/hydradb">HydraDB</a> and <a href="https://github.com/hydra-db/selfgraph">SelfGraph</a>.</p>
+  </footer>
 </main>
 <script src="/static/app.js" defer></script>
 </body>
