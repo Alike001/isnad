@@ -4,7 +4,7 @@
 
 > In the official IslamicEval 2026 data, **79% of the hadith texts and 68% of the Quran verses quoted by 12 LLMs were wrong** (467 of 588 and 476 of 698 in the dev split). Muslims ask chatbots about their religion every day, and fabricated "hadith" spread on WhatsApp every day. Nobody checks the quotes.
 
-**Try it: [getisnad.vercel.app](https://getisnad.vercel.app)**. It works on any phone, needs no login, and nothing is stored. Open [a forwarded message](https://getisnad.vercel.app/?ex=forward) or [a chatbot answer](https://getisnad.vercel.app/?ex=chatbot) to see it work.
+**Try it: [getisnad.vercel.app](https://getisnad.vercel.app)**. It works on any phone, needs no login, and nothing is stored. It is hosted on Render's free plan, so if nobody has used it for a while, **the first check can take up to about a minute** while the server wakes up. After that, each check takes about a second ([details](#how-the-live-demo-is-hosted)). Open [a forwarded message](https://getisnad.vercel.app/?ex=forward) or [a chatbot answer](https://getisnad.vercel.app/?ex=chatbot) to see it work.
 
 **Videos:** [technical walkthrough (5 min)](https://youtu.be/BcdS6x9UAG4) · [launch video](https://x.com/IamAlikeX/status/2132661854065315991)
 
@@ -234,7 +234,19 @@ make image && docker run -p 7860:7860 isnad:latest     # open http://localhost:7
 
 ### How the live demo is hosted
 
-The page is served by Vercel. `/api` is forwarded to the HydraDB-backed app (`scripts/publish.sh` writes the rewrite). The web app is one HTML page with no framework, no build step and no login, so it works on any phone.
+| Part | Where | Notes |
+|---|---|---|
+| The page | Vercel ([getisnad.vercel.app](https://getisnad.vercel.app)) | One HTML page with no framework, no build step and no login, so it works on any phone. `/api` is forwarded to the app below (`scripts/publish.sh` writes the rewrite) |
+| The app + HydraDB | Render, **free plan** ([isnad-yclz.onrender.com](https://isnad-yclz.onrender.com/api/health)) | One container (`deploy/Dockerfile.render`, `render.yaml`): a HydraDB 0.5.0 node with the prebuilt graph, plus the app. The graph is downloaded at build time from the [`graph-data-v1` release](https://github.com/Alike001/isnad/releases/tag/graph-data-v1) and checked against its sha256. It uses about 350 MB of the 512 MB the free plan allows |
+
+**What the free plan means for you:**
+
+- Render puts a free server to sleep after **15 minutes without requests**. The next request wakes it, which takes **about 50 seconds to a minute**. After that, checks take about 1 second each (Render's free CPU is shared; on a laptop a check takes under 0.3 s).
+- To avoid that wait during judging, a GitHub Actions job ([`keep-awake.yml`](.github/workflows/keep-awake.yml)) pings the demo every 10 minutes. GitHub can delay scheduled jobs, so an occasional cold start is still possible: if the first check seems slow, wait a minute and try again.
+- To switch the ping off after judging: GitHub → Actions → "Keep the demo awake" → ⋯ → Disable workflow.
+- Nothing you paste is stored, on any of these.
+
+To host your own copy: fork the repo and open `https://render.com/deploy?repo=<your fork URL>` (free plan, no settings to change). Or run `deploy/Dockerfile` anywhere that runs Docker, as in [section 4](#4-one-container-hydradb--app--the-prebuilt-graph).
 
 ## Engineering notes
 

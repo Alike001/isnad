@@ -10,3 +10,4 @@ deploy/graph-data/
 deploy/vercel/
 .vercel/
 .tmp/
+.hftoken
