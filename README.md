@@ -6,7 +6,7 @@
 
 **Try it: [getisnad.vercel.app](https://getisnad.vercel.app)**. It works on any phone, needs no login, and nothing is stored. It is hosted on Render's free plan, so if nobody has used it for a while, **the first check can take up to about a minute** while the server wakes up. After that, each check takes about a second ([details](#how-the-live-demo-is-hosted)). Open [a forwarded message](https://getisnad.vercel.app/?ex=forward) or [a chatbot answer](https://getisnad.vercel.app/?ex=chatbot) to see it work.
 
-**Videos:** [technical walkthrough (5 min)](https://youtu.be/BcdS6x9UAG4) · [launch video](https://x.com/IamAlikeX/status/2132661854065315991)
+**Videos:** [technical walkthrough (under 5 min)](https://youtu.be/HYa4YSmEnPs) · [launch video](https://x.com/IamAlikeX/status/2132661854065315991)
 
 **Result in one line:** on the organisers' blind IslamicEval 2026 test set (6,615 citations), Isnad scores **92.3%**, against **87.9%** for hybrid RAG and **72.8%** for vector RAG ([details](#results)).
 
@@ -25,7 +25,7 @@ Isnad (إسناد) is the chain of narrators that carries a hadith back to the P
 | Accuracy, cost and latency per question | [Results](#results) |
 | `make eval` reruns every number; a benchmark harness folder | [`benchmark/`](benchmark/): the harness, cached LLM replies, results, and [what was tuned on which split](benchmark/README.md#what-was-tuned-on-which-split-no-overtuning). Deterministic, and no API key is needed |
 | Who needs it, and would they pay | [Who pays](#who-pays) |
-| Deployed product, open-source repo, walkthrough and launch videos | [getisnad.vercel.app](https://getisnad.vercel.app), MIT licence, [walkthrough](https://youtu.be/BcdS6x9UAG4), [launch post](https://x.com/IamAlikeX/status/2132661854065315991) |
+| Deployed product, open-source repo, walkthrough and launch videos | [getisnad.vercel.app](https://getisnad.vercel.app), MIT licence, [walkthrough](https://youtu.be/HYa4YSmEnPs), [launch post](https://x.com/IamAlikeX/status/2132661854065315991) |
 
 ---
 
