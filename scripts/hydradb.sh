@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .hydradb
-[ -s .hydradb/auth-token ] || head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32 > .hydradb/auth-token
+[ -s .hydradb/auth-token ] || head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40 > .hydradb/auth-token
 chmod 644 .hydradb/auth-token
 docker volume create isnad-hydradb >/dev/null
 # the node runs as uid 10001; give it the volume

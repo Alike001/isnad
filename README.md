@@ -166,23 +166,75 @@ Thresholds were tuned on the train split only. Dev was scored once with frozen s
 
 The research community treats this as a priority problem: an ACL shared task in 2025 and 2026, with 16 teams. In this hackathon, no other team works on religious text.
 
-## Run it
+## Run it yourself
+
+### 1. Use it online (nothing to install)
+
+[getisnad.vercel.app](https://getisnad.vercel.app). You can link straight to an example with `?ex=forward` or `?ex=chatbot`, or to your own text with `?q=…`.
+
+### 2. Run the whole product locally, from source
+
+**You need:** Linux or macOS (on Windows, use WSL2), Docker, Python 3.11 or newer, `make`, about 4 GB of free RAM and 3 GB of disk. You do **not** need an API key.
 
 ```bash
-make setup        # python venv + deps
-make data         # official IslamicEval 2026 data (CC BY 4.0) + parsed corpus
-make hydradb      # local HydraDB 0.5.0 node in docker
-make graph        # write the graph into HydraDB through SelfGraph (~15 min)
-make eval         # every number above → benchmark/results/RESULTS.md, benchmark/results/results.json
-make eval-train   # the 15,243-citation train-split check, with bootstrap intervals (~1 h)
-make official     # organisers' scorer on dev; test files for their evaluator
-make app          # http://localhost:8000
-make image        # one container: HydraDB + app + the prebuilt graph
+git clone https://github.com/Alike001/isnad && cd isnad
+make setup        # python venv + deps                                        (~3 min)
+make data         # official IslamicEval 2026 data (CC BY 4.0) + parsed corpus (~2 min)
+make hydradb      # one local HydraDB 0.5.0 node in docker, on 127.0.0.1:7687
+make graph        # write the graph into HydraDB through SelfGraph            (~15 min)
+make app          # open http://localhost:8000
 ```
 
-`make eval-memory` reruns everything against the in-memory reference graph without docker. `make eval` also counts the citations where HydraDB and the in-memory graph disagree; the expected count is 0.
+**No Docker?** `make setup data`, then `ISNAD_GRAPH=memory make app`. This serves the same verifier from an in-memory copy of the graph, and it gives identical verdicts (see [`benchmark/parity.py`](benchmark/parity.py)).
 
-The live demo is served by Vercel, with `/api` forwarded through a Cloudflare tunnel to the HydraDB-backed app (`deploy/systemd/`, `scripts/keep_published.sh`). The web app is one HTML page with no framework, no build step and no login. It works on any phone. You can link to an example with `?ex=forward`, or to a text with `?q=…`.
+Check it from the command line:
+
+```bash
+curl -s localhost:8000/api/health
+curl -s -X POST localhost:8000/api/check -H 'content-type: application/json' \
+     -d '{"text": "قال رسول الله ﷺ: «إنما الأعمال بالنيات» (رواه البخاري)"}'
+```
+
+`POST /api/check` returns every citation found, with a verdict per part (`matn`, `Ayah`, `isnad`, `claimed_source`), the reason, the graph path and the source records. This is the same call an Islamic AI app would make as a guardrail.
+
+### 3. Reproduce every number
+
+```bash
+make eval         # dev split, all arms, CIs, cost, latency, same-LLM table → benchmark/results/RESULTS.md   (~25 min)
+make eval-memory  # the same against the in-memory graph, no docker
+make eval-train   # the 15,243-citation train-split check, with bootstrap intervals                        (~1 h)
+make official     # the organisers' scorer on dev; test-split files for their blind evaluator
+make test         # unit tests
+```
+
+The LLM rows replay from cached replies (`benchmark/llm_cache/`), so no key is needed. Details and the tuning disclosure are in [`benchmark/README.md`](benchmark/README.md).
+
+### Settings (environment variables)
+
+All of these are optional. The defaults work with the commands above.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `ISNAD_GRAPH` | `hydradb` | `memory` runs the app or eval on the in-memory graph instead of HydraDB (no docker) |
+| `HYDRADB_URI` | `bolt://127.0.0.1:7687` | Where the HydraDB node listens |
+| `HYDRADB_TOKEN` | read from `.hydradb/auth-token` | HydraDB auth token. `make hydradb` creates it |
+| `ISNAD_NAMESPACE` | `isnad` | SelfGraph namespace the graph is written to and read from |
+| `GROQ_API_KEY` | none | Only to **re-query** the LLM instead of replaying the cache (`python -m benchmark.fill_llm <arm>`) |
+| `ISNAD_LLM` | `openai/gpt-oss-120b` | Model used when re-querying |
+| `HF_TOKEN` | none | Only for `make official` to submit test files to the organisers' evaluator |
+| `PORT` | `7860` | Port of the all-in-one container |
+
+### 4. One container: HydraDB + app + the prebuilt graph
+
+`make image` copies the loaded graph out of the HydraDB volume and builds one container (`deploy/Dockerfile`). It starts its own HydraDB node with a fresh random token, waits until the node is ready, then serves the app:
+
+```bash
+make image && docker run -p 7860:7860 isnad:latest     # open http://localhost:7860
+```
+
+### How the live demo is hosted
+
+The page is served by Vercel. `/api` is forwarded to the HydraDB-backed app (`scripts/publish.sh` writes the rewrite). The web app is one HTML page with no framework, no build step and no login, so it works on any phone.
 
 ## Engineering notes
 
