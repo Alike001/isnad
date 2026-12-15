@@ -1,0 +1,9 @@
+# Render Blueprint for the hosted demo (free plan). Deploy: https://render.com/deploy?repo=https://github.com/Alike001/isnad
+services:
+  - type: web
+    name: isnad
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/health
