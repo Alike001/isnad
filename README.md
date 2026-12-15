@@ -6,6 +6,10 @@
 
 **Try it: [getisnad.vercel.app](https://getisnad.vercel.app)**. It works on any phone, needs no login, and nothing is stored. Open [a forwarded message](https://getisnad.vercel.app/?ex=forward) or [a chatbot answer](https://getisnad.vercel.app/?ex=chatbot) to see it work.
 
+**Videos:** [technical walkthrough (5 min)](https://youtu.be/BcdS6x9UAG4) · [launch video](https://x.com/IamAlikeX/status/2132661854065315991)
+
+**Result in one line:** on the organisers' blind IslamicEval 2026 test set (6,615 citations), Isnad scores **92.3%**, against **87.9%** for hybrid RAG and **72.8%** for vector RAG ([details](#results)).
+
 **Industry:** trust and safety for Islamic AI and religious publishing. **The professional who uses it:** the content reviewer at an Islamic chatbot company, an imam's office, an Islamic publisher, or a hadith student checking a citation. Their documents are the Quran and the six canonical hadith books, and the question they ask all day is *"is this quote real, and is it attributed correctly?"*
 
 Isnad (إسناد) is the chain of narrators that carries a hadith back to the Prophet ﷺ. Checking a hadith has always meant walking that chain. Isnad walks it as a graph, stored in [HydraDB](https://github.com/hydra-db/hydradb) and written through [SelfGraph](https://github.com/hydra-db/selfgraph).
@@ -17,10 +21,11 @@ Isnad (إسناد) is the chain of narrators that carries a hadith back to the P
 | HydraDB as the graph DB, SelfGraph turning text into the graph | 66,302 entities and 338,732 relations written through SelfGraph into HydraDB 0.5.0. The live app queries HydraDB on every check |
 | A tool a professional would trust; every answer shows its path and sources | [getisnad.vercel.app](https://getisnad.vercel.app): each verdict shows narrator → hadith → every book that carries it, plus the full record and a quran.com link |
 | A public benchmark with real documents, gold answers and an official test split | IslamicEval 2026 Subtask 2 (ACL shared task, CC BY 4.0), scored with the organisers' own scorer. Test predictions for their blind evaluator are in `benchmark/results/` |
-| Beat vector RAG on the same text with the same LLM | [Results](#results): same rules and same LLM, with only the evidence changing |
+| Beat vector RAG on the same text with the same LLM | [Results](#results): blind test set 92.3% vs 72.8% (same rules); same LLM 93.7% vs 77.7%, with only the evidence changing |
 | Accuracy, cost and latency per question | [Results](#results) |
 | `make eval` reruns every number; a benchmark harness folder | [`benchmark/`](benchmark/): the harness, cached LLM replies, results, and [what was tuned on which split](benchmark/README.md#what-was-tuned-on-which-split-no-overtuning). Deterministic, and no API key is needed |
 | Who needs it, and would they pay | [Who pays](#who-pays) |
+| Deployed product, open-source repo, walkthrough and launch videos | [getisnad.vercel.app](https://getisnad.vercel.app), MIT licence, [walkthrough](https://youtu.be/BcdS6x9UAG4), [launch post](https://x.com/IamAlikeX/status/2132661854065315991) |
 
 ---
 
